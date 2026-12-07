@@ -2,7 +2,7 @@
 """Тесты на check_design.py: позитивные фикстуры обязаны пройти все проверки,
 негативные — провалить ровно ожидаемую проверку. Без сети, без модели.
 Запуск из корня репо: python3 .claude/skills/test-design-workspace/tests/run_tests.py"""
-import json, subprocess, sys
+import json, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -41,5 +41,26 @@ for name, must_fail in CASES.items():
     failed += not ok
     print(f"{'PASS' if ok else 'FAIL'}  {name}: exit={p.returncode}, провалено={fails or 'ничего'}")
 
-print(f"\n{len(CASES) - failed}/{len(CASES)} тестов прошло")
+# render-coverage.mjs: фикстура -> ожидаемый код выхода и подстрока вывода (None — не проверяется)
+RENDER = ROOT / ".claude/skills/test-design/scripts/render-coverage.mjs"
+RENDER_CASES = {
+    "duration-06.good": (0, None),
+    "lifecycle-02.good": (0, None),
+    "bike-rental-gaps.good": (0, None),
+    "duration-06.bad-quote": (1, "not found"),
+    "duration-06.bad-no-ep": (1, "structure: BV-01 без EP-классов"),
+}
+total = len(CASES) + len(RENDER_CASES)
+with tempfile.TemporaryDirectory() as tmp:
+    for name, (code, needle) in RENDER_CASES.items():
+        fx = HERE / "fixtures" / f"{name}.design.json"
+        p = subprocess.run(["node", str(RENDER), str(fx), "--out", tmp], cwd=ROOT,
+                           capture_output=True, text=True)
+        ok = p.returncode == code and (needle is None or needle in p.stdout)
+        failed += not ok
+        print(f"{'PASS' if ok else 'FAIL'}  render {name}: exit={p.returncode}, ожидали {code}")
+        if not ok:
+            print(p.stdout, p.stderr)
+
+print(f"\n{total - failed}/{total} тестов прошло")
 sys.exit(1 if failed else 0)

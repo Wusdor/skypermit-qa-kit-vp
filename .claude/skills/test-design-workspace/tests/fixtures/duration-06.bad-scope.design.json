@@ -72,7 +72,7 @@
  "boundary_values": [
   {
    "id": "BV-01",
-   "parameter": "длительность окна",
+   "parameter": "длительность окна (window_end − window_start)",
    "boundary": "15 минут (нижняя)",
    "inclusive": true,
    "step": "1 минута (единица, которую использует текст)",
@@ -104,7 +104,7 @@
   },
   {
    "id": "BV-02",
-   "parameter": "длительность окна",
+   "parameter": "длительность окна (window_end − window_start)",
    "boundary": "240 минут (верхняя)",
    "inclusive": true,
    "step": "1 минута (единица, которую использует текст)",
@@ -136,7 +136,7 @@
   },
   {
    "id": "BV-03",
-   "parameter": "window_end относительно window_start",
+   "parameter": "порядок window_end и window_start",
    "boundary": "window_end = window_start (граница не включена)",
    "inclusive": false,
    "step": "1 минута",

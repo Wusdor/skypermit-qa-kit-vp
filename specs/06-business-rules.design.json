@@ -1,0 +1,254 @@
+{
+  "spec": "specs/06-business-rules.md",
+  "focus": "Duration",
+  "equivalence_classes": [
+    {
+      "id": "EP-01",
+      "parameter": "Duration (window_end − window_start)",
+      "class": "15–240 минут включительно, window_end строго после window_start",
+      "valid": true,
+      "representative": "60 минут",
+      "quote": {
+        "line": 97,
+        "text": "| Duration | 15–240 minutes, inclusive at both ends."
+      }
+    },
+    {
+      "id": "EP-02",
+      "parameter": "Duration (window_end − window_start)",
+      "class": "меньше 15 минут (при window_end после window_start)",
+      "valid": false,
+      "representative": "5 минут",
+      "quote": {
+        "line": 97,
+        "text": "| Duration | 15–240 minutes, inclusive at both ends."
+      }
+    },
+    {
+      "id": "EP-03",
+      "parameter": "Duration (window_end − window_start)",
+      "class": "больше 240 минут",
+      "valid": false,
+      "representative": "300 минут",
+      "quote": {
+        "line": 97,
+        "text": "| Duration | 15–240 minutes, inclusive at both ends."
+      }
+    },
+    {
+      "id": "EP-04",
+      "parameter": "window_end относительно window_start",
+      "class": "window_end не позже window_start (раньше или равен)",
+      "valid": false,
+      "representative": "window_end на 30 минут раньше window_start",
+      "quote": {
+        "line": 97,
+        "text": "`window_end` strictly after `window_start`."
+      }
+    }
+  ],
+  "boundary_values": [
+    {
+      "id": "BV-01",
+      "parameter": "Duration (window_end − window_start)",
+      "boundary": "нижняя: 15 минут",
+      "inclusive": true,
+      "step": "1 минута (единица границы, строка 97)",
+      "values": [
+        {
+          "value": "14 минут",
+          "expected": "invalid"
+        },
+        {
+          "value": "15 минут",
+          "expected": "valid"
+        },
+        {
+          "value": "16 минут",
+          "expected": "valid"
+        }
+      ],
+      "response": [
+        {
+          "status": "422",
+          "quote": {
+            "line": 30,
+            "text": "`failing_gate` in a `422` response always names the *first* gate to fail"
+          }
+        },
+        {
+          "status": "TIME_WINDOW",
+          "quote": {
+            "line": 190,
+            "text": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |"
+          }
+        },
+        {
+          "status": "TSD-4 §3",
+          "quote": {
+            "line": 190,
+            "text": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |"
+          }
+        }
+      ],
+      "quote": {
+        "line": 97,
+        "text": "15–240 minutes, inclusive at both ends."
+      }
+    },
+    {
+      "id": "BV-02",
+      "parameter": "Duration (window_end − window_start)",
+      "boundary": "верхняя: 240 минут",
+      "inclusive": true,
+      "step": "1 минута (единица границы, строка 97)",
+      "values": [
+        {
+          "value": "239 минут",
+          "expected": "valid"
+        },
+        {
+          "value": "240 минут",
+          "expected": "valid"
+        },
+        {
+          "value": "241 минута",
+          "expected": "invalid"
+        }
+      ],
+      "response": [
+        {
+          "status": "422",
+          "quote": {
+            "line": 30,
+            "text": "`failing_gate` in a `422` response always names the *first* gate to fail"
+          }
+        },
+        {
+          "status": "TIME_WINDOW",
+          "quote": {
+            "line": 190,
+            "text": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |"
+          }
+        },
+        {
+          "status": "TSD-4 §3",
+          "quote": {
+            "line": 190,
+            "text": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |"
+          }
+        }
+      ],
+      "quote": {
+        "line": 97,
+        "text": "15–240 minutes, inclusive at both ends."
+      }
+    },
+    {
+      "id": "BV-03",
+      "parameter": "window_end относительно window_start",
+      "boundary": "разница 0 (window_end = window_start)",
+      "inclusive": false,
+      "step": "1 минута (единица Duration, строка 97)",
+      "values": [
+        {
+          "value": "window_end на 1 минуту раньше window_start",
+          "expected": "invalid"
+        },
+        {
+          "value": "window_end равен window_start (длительность 0)",
+          "expected": "invalid"
+        },
+        {
+          "value": "window_end на 1 минуту позже window_start (длительность 1 минута — всё равно меньше 15, см. BV-01)",
+          "expected": "invalid"
+        }
+      ],
+      "quote": {
+        "line": 97,
+        "text": "`window_end` strictly after `window_start`."
+      }
+    }
+  ],
+  "state_transitions": {
+    "not_applicable": "у правила Duration нет состояний"
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "covers": [
+        "EP-01"
+      ]
+    },
+    {
+      "id": "T-02",
+      "covers": [
+        "EP-02"
+      ]
+    },
+    {
+      "id": "T-03",
+      "covers": [
+        "EP-03"
+      ]
+    },
+    {
+      "id": "T-04",
+      "covers": [
+        "EP-04"
+      ]
+    },
+    {
+      "id": "T-05",
+      "covers": [
+        "BV-01"
+      ]
+    },
+    {
+      "id": "T-06",
+      "covers": [
+        "BV-02"
+      ]
+    },
+    {
+      "id": "T-07",
+      "covers": [
+        "BV-03"
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "U-01",
+      "question": "Допустимы ли длительности тоньше минуты (например, 14 мин 59 с, 240 мин 1 с): текст задаёт границы в минутах, гранулярность значения не называет.",
+      "affects": [
+        "BV-01",
+        "BV-02",
+        "BV-03"
+      ]
+    },
+    {
+      "id": "U-02",
+      "question": "Что возвращается, когда window_end не позже window_start: относится ли это к строке «Duration out of range» (TSD-4 §3) и failing_gate TIME_WINDOW, или ответ другой? Текст называет ответ только для «Duration out of range».",
+      "affects": [
+        "EP-04",
+        "BV-03"
+      ]
+    },
+    {
+      "id": "U-03",
+      "question": "Как обрабатываются пустые, null и неверного формата window_start/window_end при проверке длительности: текст молчит.",
+      "affects": [
+        "EP-01"
+      ]
+    },
+    {
+      "id": "U-04",
+      "question": "Правило ссылается на TSD-4 §3, самого документа во входе нет: возможные уточнения (способ измерения длительности, часовые пояса/переход на летнее время) неизвестны.",
+      "affects": [
+        "BV-01",
+        "BV-02"
+      ]
+    }
+  ]
+}

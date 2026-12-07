@@ -133,6 +133,17 @@
     "line": 36,
     "text": "4.1 Cancellation is free up to 1 hour before the start time."
    }
+  },
+  {
+   "id": "EP-13",
+   "parameter": "cancellation time",
+   "class": "cancellation later than 1 hour before the start time (not free; terms not defined)",
+   "valid": null,
+   "representative": "30 minutes before start",
+   "quote": {
+    "line": 36,
+    "text": "4.1 Cancellation is free up to 1 hour before the start time."
+   }
   }
  ],
  "boundary_values": [
@@ -662,6 +673,7 @@
    "id": "T-08",
    "covers": [
     "EP-12",
+    "EP-13",
     "BV-06"
    ]
   },

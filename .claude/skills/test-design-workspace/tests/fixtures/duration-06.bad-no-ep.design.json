@@ -1,0 +1,42 @@
+{
+ "spec": "specs/06-business-rules.md",
+ "focus": "длительность окна полёта (TIME_WINDOW, Duration)",
+ "equivalence_classes": [
+  {
+   "id": "EP-01",
+   "parameter": "порядок window_end и window_start",
+   "class": "window_end строго позже window_start",
+   "valid": true,
+   "representative": "window_end позже window_start на 60 минут",
+   "quote": {
+    "line": 97,
+    "text": "`window_end` strictly after `window_start`."
+   }
+  }
+ ],
+ "boundary_values": [
+  {
+   "id": "BV-01",
+   "parameter": "длительность окна (window_end − window_start)",
+   "boundary": "15 минут (нижняя)",
+   "inclusive": true,
+   "step": "1 минута (единица, которую использует текст)",
+   "values": [
+    {"value": "14 минут", "expected": "invalid"},
+    {"value": "15 минут", "expected": "valid"},
+    {"value": "16 минут", "expected": "valid"}
+   ],
+   "quote": {
+    "line": 97,
+    "text": "15–240 minutes, inclusive at both ends."
+   }
+  }
+ ],
+ "state_transitions": {
+  "not_applicable": "у правила длительности окна нет состояний"
+ },
+ "tests": [
+  {"id": "T-01", "covers": ["EP-01", "BV-01"]}
+ ],
+ "unknowns": []
+}

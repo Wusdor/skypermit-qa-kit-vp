@@ -1,0 +1,1007 @@
+{
+  "spec": "specs/02-state-machine.md",
+  "focus": "",
+  "equivalence_classes": [
+    {
+      "id": "EP-01",
+      "parameter": "Время отмены APPROVED-заявки относительно window_start",
+      "class": "отмена не позже чем за 2 часа до window_start",
+      "valid": true,
+      "representative": "отмена за 24 часа до window_start",
+      "quote": {
+        "line": 60,
+        "text": "Cancelling an `APPROVED` request is only\nallowed **up to 2 hours before `window_start`**."
+      }
+    },
+    {
+      "id": "EP-02",
+      "parameter": "Время отмены APPROVED-заявки относительно window_start",
+      "class": "отмена ближе чем за 2 часа до window_start",
+      "valid": false,
+      "representative": "отмена за 30 минут до window_start",
+      "quote": {
+        "line": 61,
+        "text": "allowed **up to 2 hours before `window_start`**. Closer than that, the\ncancel endpoint should reject it (`409`"
+      }
+    }
+  ],
+  "boundary_values": [
+    {
+      "id": "BV-01",
+      "parameter": "Время отмены APPROVED-заявки относительно window_start",
+      "boundary": "2 часа до window_start",
+      "inclusive": null,
+      "step": "1 час (единица границы)",
+      "values": [
+        {
+          "value": "отмена за 3 часа до window_start",
+          "expected": "valid"
+        },
+        {
+          "value": "отмена ровно за 2 часа до window_start",
+          "expected": "unknown"
+        },
+        {
+          "value": "отмена за 1 час до window_start",
+          "expected": "invalid"
+        }
+      ],
+      "response": {
+        "status": "409",
+        "quote": {
+          "line": 60,
+          "text": "Cancelling an `APPROVED` request is only\nallowed **up to 2 hours before `window_start`**. Closer than that, the\ncancel endpoint should reject it (`409` — this is a state-transition"
+        }
+      },
+      "quote": {
+        "line": 60,
+        "text": "Cancelling an `APPROVED` request is only\nallowed **up to 2 hours before `window_start`**. Closer than that, the\ncancel endpoint should reject it (`409` — this is a state-transition"
+      }
+    }
+  ],
+  "state_transitions": {
+    "states": [
+      "DRAFT",
+      "SUBMITTED",
+      "UNDER_REVIEW",
+      "APPROVED",
+      "REJECTED",
+      "CANCELLED",
+      "COMPLETED"
+    ],
+    "actions": [
+      "submit",
+      "gates pass (automatic)",
+      "gates fail (automatic)",
+      "approve",
+      "reject",
+      "complete",
+      "cancel"
+    ],
+    "creations": [],
+    "matrix": [
+      {
+        "id": "ST-01",
+        "from": "DRAFT",
+        "action": "submit",
+        "result": "legal",
+        "to": "SUBMITTED → immediately UNDER_REVIEW or REJECTED",
+        "quote": {
+          "line": 31,
+          "text": "| `DRAFT` | submit | `SUBMITTED` → immediately `UNDER_REVIEW` or `REJECTED` | Gates run synchronously; caller never observes `SUBMITTED` at rest |"
+        }
+      },
+      {
+        "id": "ST-02",
+        "from": "DRAFT",
+        "action": "gates pass (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-03",
+        "from": "DRAFT",
+        "action": "gates fail (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-04",
+        "from": "DRAFT",
+        "action": "approve",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-05",
+        "from": "DRAFT",
+        "action": "reject",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-06",
+        "from": "DRAFT",
+        "action": "complete",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-07",
+        "from": "DRAFT",
+        "action": "cancel",
+        "result": "legal",
+        "to": "CANCELLED",
+        "quote": {
+          "line": 37,
+          "text": "| `DRAFT` | cancel | `CANCELLED` | Operator-initiated |"
+        }
+      },
+      {
+        "id": "ST-08",
+        "from": "SUBMITTED",
+        "action": "submit",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-09",
+        "from": "SUBMITTED",
+        "action": "gates pass (automatic)",
+        "result": "legal",
+        "to": "UNDER_REVIEW",
+        "quote": {
+          "line": 32,
+          "text": "| `SUBMITTED` | (gates pass, automatic) | `UNDER_REVIEW` | Not a caller-invoked action — part of the submit call's own outcome |"
+        }
+      },
+      {
+        "id": "ST-10",
+        "from": "SUBMITTED",
+        "action": "gates fail (automatic)",
+        "result": "legal",
+        "to": "REJECTED",
+        "quote": {
+          "line": 33,
+          "text": "| `SUBMITTED` | (gates fail, automatic) | `REJECTED` | Same — `failing_gate`/`rejection_reason` populated |"
+        }
+      },
+      {
+        "id": "ST-11",
+        "from": "SUBMITTED",
+        "action": "approve",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-12",
+        "from": "SUBMITTED",
+        "action": "reject",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-13",
+        "from": "SUBMITTED",
+        "action": "complete",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-14",
+        "from": "SUBMITTED",
+        "action": "cancel",
+        "result": "legal",
+        "to": "CANCELLED",
+        "quote": {
+          "line": 38,
+          "text": "| `SUBMITTED` | cancel | `CANCELLED` | Operator-initiated — only reachable in the narrow window before gates resolve it automatically |"
+        }
+      },
+      {
+        "id": "ST-15",
+        "from": "UNDER_REVIEW",
+        "action": "submit",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-16",
+        "from": "UNDER_REVIEW",
+        "action": "gates pass (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-17",
+        "from": "UNDER_REVIEW",
+        "action": "gates fail (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-18",
+        "from": "UNDER_REVIEW",
+        "action": "approve",
+        "result": "legal",
+        "to": "APPROVED",
+        "quote": {
+          "line": 34,
+          "text": "| `UNDER_REVIEW` | approve | `APPROVED` | Reviewer-only (`X-Reviewer-Id`); writes a `ReviewAction` row |"
+        }
+      },
+      {
+        "id": "ST-19",
+        "from": "UNDER_REVIEW",
+        "action": "reject",
+        "result": "legal",
+        "to": "REJECTED",
+        "quote": {
+          "line": 35,
+          "text": "| `UNDER_REVIEW` | reject | `REJECTED` | Reviewer-only; `note` required |"
+        }
+      },
+      {
+        "id": "ST-20",
+        "from": "UNDER_REVIEW",
+        "action": "complete",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-21",
+        "from": "UNDER_REVIEW",
+        "action": "cancel",
+        "result": "legal",
+        "to": "CANCELLED",
+        "quote": {
+          "line": 39,
+          "text": "| `UNDER_REVIEW` | cancel | `CANCELLED` | Operator-initiated |"
+        }
+      },
+      {
+        "id": "ST-22",
+        "from": "APPROVED",
+        "action": "submit",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-23",
+        "from": "APPROVED",
+        "action": "gates pass (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-24",
+        "from": "APPROVED",
+        "action": "gates fail (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-25",
+        "from": "APPROVED",
+        "action": "approve",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-26",
+        "from": "APPROVED",
+        "action": "reject",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-27",
+        "from": "APPROVED",
+        "action": "complete",
+        "result": "legal",
+        "to": "COMPLETED",
+        "quote": {
+          "line": 36,
+          "text": "| `APPROVED` | complete | `COMPLETED` | Maintenance endpoint only — never inferred from elapsed time |"
+        }
+      },
+      {
+        "id": "ST-28",
+        "from": "APPROVED",
+        "action": "cancel",
+        "result": "legal",
+        "to": "CANCELLED",
+        "quote": {
+          "line": 40,
+          "text": "| `APPROVED` | cancel | `CANCELLED` | Operator-initiated, **only** up to 2 hours before `window_start` — see cancellation deadline below |"
+        }
+      },
+      {
+        "id": "ST-29",
+        "from": "REJECTED",
+        "action": "submit",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-30",
+        "from": "REJECTED",
+        "action": "gates pass (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-31",
+        "from": "REJECTED",
+        "action": "gates fail (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-32",
+        "from": "REJECTED",
+        "action": "approve",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-33",
+        "from": "REJECTED",
+        "action": "reject",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-34",
+        "from": "REJECTED",
+        "action": "complete",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-35",
+        "from": "REJECTED",
+        "action": "cancel",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-36",
+        "from": "CANCELLED",
+        "action": "submit",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-37",
+        "from": "CANCELLED",
+        "action": "gates pass (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-38",
+        "from": "CANCELLED",
+        "action": "gates fail (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-39",
+        "from": "CANCELLED",
+        "action": "approve",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-40",
+        "from": "CANCELLED",
+        "action": "reject",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-41",
+        "from": "CANCELLED",
+        "action": "complete",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-42",
+        "from": "CANCELLED",
+        "action": "cancel",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-43",
+        "from": "COMPLETED",
+        "action": "submit",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-44",
+        "from": "COMPLETED",
+        "action": "gates pass (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-45",
+        "from": "COMPLETED",
+        "action": "gates fail (automatic)",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        }
+      },
+      {
+        "id": "ST-46",
+        "from": "COMPLETED",
+        "action": "approve",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-47",
+        "from": "COMPLETED",
+        "action": "reject",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-48",
+        "from": "COMPLETED",
+        "action": "complete",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      },
+      {
+        "id": "ST-49",
+        "from": "COMPLETED",
+        "action": "cancel",
+        "result": "illegal",
+        "to": null,
+        "quote": {
+          "line": 42,
+          "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+        },
+        "response": {
+          "status": "409",
+          "quote": {
+            "line": 42,
+            "text": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything,\n`COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` —\nis illegal and returns `409`."
+          }
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "covers": [
+        "ST-01"
+      ]
+    },
+    {
+      "id": "T-02",
+      "covers": [
+        "ST-09"
+      ]
+    },
+    {
+      "id": "T-03",
+      "covers": [
+        "ST-10"
+      ]
+    },
+    {
+      "id": "T-04",
+      "covers": [
+        "ST-18"
+      ]
+    },
+    {
+      "id": "T-05",
+      "covers": [
+        "ST-19"
+      ]
+    },
+    {
+      "id": "T-06",
+      "covers": [
+        "ST-27"
+      ]
+    },
+    {
+      "id": "T-07",
+      "covers": [
+        "ST-07"
+      ]
+    },
+    {
+      "id": "T-08",
+      "covers": [
+        "ST-14"
+      ]
+    },
+    {
+      "id": "T-09",
+      "covers": [
+        "ST-21"
+      ]
+    },
+    {
+      "id": "T-10",
+      "covers": [
+        "ST-28"
+      ]
+    },
+    {
+      "id": "T-11",
+      "covers": [
+        "BV-01",
+        "EP-01",
+        "EP-02"
+      ]
+    },
+    {
+      "id": "T-12",
+      "covers": [
+        "ST-08",
+        "ST-15",
+        "ST-22",
+        "ST-29",
+        "ST-36",
+        "ST-43"
+      ]
+    },
+    {
+      "id": "T-13",
+      "covers": [
+        "ST-02",
+        "ST-16",
+        "ST-23",
+        "ST-30",
+        "ST-37",
+        "ST-44"
+      ]
+    },
+    {
+      "id": "T-14",
+      "covers": [
+        "ST-03",
+        "ST-17",
+        "ST-24",
+        "ST-31",
+        "ST-38",
+        "ST-45"
+      ]
+    },
+    {
+      "id": "T-15",
+      "covers": [
+        "ST-04",
+        "ST-11",
+        "ST-25",
+        "ST-32",
+        "ST-39",
+        "ST-46"
+      ]
+    },
+    {
+      "id": "T-16",
+      "covers": [
+        "ST-05",
+        "ST-12",
+        "ST-26",
+        "ST-33",
+        "ST-40",
+        "ST-47"
+      ]
+    },
+    {
+      "id": "T-17",
+      "covers": [
+        "ST-06",
+        "ST-13",
+        "ST-20",
+        "ST-34",
+        "ST-41",
+        "ST-48"
+      ]
+    },
+    {
+      "id": "T-18",
+      "covers": [
+        "ST-35",
+        "ST-42",
+        "ST-49"
+      ]
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "U-01",
+      "question": "Включена ли граница в 2 часа: текст говорит «up to 2 hours before window_start» и «Closer than that», но не уточняет, допустима ли отмена ровно за 2 часа.",
+      "affects": [
+        "BV-01",
+        "ST-28"
+      ]
+    },
+    {
+      "id": "U-02",
+      "question": "Допустимы ли значения тоньше часа при отмене (например, за 1 ч 59 мин): гранулярность момента отмены текст не задаёт.",
+      "affects": [
+        "BV-01"
+      ]
+    },
+    {
+      "id": "U-03",
+      "question": "Что возвращает вызов submit, когда гейты не прошли (DRAFT → SUBMITTED → REJECTED): код и тело ответа в тексте не названы, сказано лишь, что failing_gate/rejection_reason заполняются.",
+      "affects": [
+        "ST-01",
+        "ST-10"
+      ]
+    },
+    {
+      "id": "U-04",
+      "question": "Как воспроизвести и протестировать состояние SUBMITTED: текст говорит, что запрос «never observed sitting in SUBMITTED», но cancel из SUBMITTED «reachable in the narrow window». Есть ли способ вызвать cancel и автоматические события именно в SUBMITTED?",
+      "affects": [
+        "ST-14",
+        "ST-09",
+        "ST-10"
+      ]
+    },
+    {
+      "id": "U-05",
+      "question": "Что возвращается при вызове approve/reject без прав ревьюера (без X-Reviewer-Id), reject без обязательного note и complete не через maintenance-эндпоинт: код и тело ответа не названы.",
+      "affects": [
+        "ST-18",
+        "ST-19",
+        "ST-27"
+      ]
+    },
+    {
+      "id": "U-06",
+      "question": "Как создаётся заявка и в каком состоянии (DRAFT: «Created, never submitted»): действия создания в таблице переходов нет, поэтому creations пуст.",
+      "affects": [
+        "ST-01"
+      ]
+    }
+  ]
+}
