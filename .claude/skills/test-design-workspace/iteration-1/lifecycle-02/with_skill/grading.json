@@ -1,0 +1,11 @@
+{
+  "expectations": [
+    {"text": "7 состояний и 7 колонок действий: 5 действий пользователя (submit, approve, reject, complete, cancel) и 2 автоматических события (gates pass, gates fail)", "passed": true, "evidence": "states=7; actions = submit, approve, reject, complete, cancel, gates pass (automatic), gates fail (automatic)"},
+    {"text": "Таблица переходов содержит ровно 49 клеток (7 × 7), без дублей и пропусков", "passed": true, "evidence": "cells=49, unique pairs=49"},
+    {"text": "В колонках действий 8 разрешённых переходов, остальные 27 — illegal с цитатой общего правила и кодом 409", "passed": true, "evidence": "legal=8, illegal=27, у всех 27 response 409 с цитатой; у 26 — цитата общего правила (стр. 25, 42-43), у ST-15 UNDER_REVIEW×submit — цитата примера «re-submitting something already UNDER_REVIEW» (стр. 43), которая прямо называет эту пару"},
+    {"text": "Автоматические события legal только из SUBMITTED", "passed": true, "evidence": "legal события: (SUBMITTED, gates pass), (SUBMITTED, gates fail)"},
+    {"text": "Клетка APPROVED × cancel учитывает условие «2 часа до window_start» цитатой или вопросом в unknowns", "passed": true, "evidence": "ST-26 цитирует строку 40 с «only up to 2 hours before window_start»; BV-01 (2ч1мин/2ч0мин/1ч59мин, граница unknown) и U-01 о включённости"},
+    {"text": "Каждая цитата — дословная подстрока строки спецификации с указанным номером", "passed": true, "evidence": "check_design.py: 90 цитат, расхождений нет"}
+  ],
+  "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0}
+}

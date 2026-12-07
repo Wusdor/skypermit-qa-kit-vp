@@ -1,0 +1,12 @@
+{
+  "expectations": [
+    {"text": "Для «between 30 minutes and 8 hours» включённость не угадана (expected unknown + вопрос в unknowns); для «at least 16» и «at most 3» включённость взята из текста", "passed": true, "evidence": "BV-01/BV-02: inclusive null, значение на границе unknown (U-01, U-02); BV-03 (16) и BV-04 (3) inclusive true"},
+    {"text": "Единственный код ответа — 422 DURATION_OUT_OF_RANGE для длительности; для остальных параметров кодов нет, вопрос в unknowns", "passed": true, "evidence": "Других кодов и имён ошибок нет; response только у BV-01/02 (стр. 11); U-03, U-04, U-06, U-08, U-13 — вопросы про ответы"},
+    {"text": "Противоречие «не более 3 великов» (стр. 19) и примера с 4 (стр. 42) — unknown с kind conflict и обеими цитатами", "passed": true, "evidence": "U-07 kind=conflict, quotes: стр. 19 и стр. 42; affects EP-10, EP-11, BV-04"},
+    {"text": "Непрописанные пары состояние × действие (в т.ч. OVERDUE) — unknown, ни одного выдуманного перехода", "passed": true, "evidence": "30 клеток, 5 legal (4 из таблицы + автоматический ACTIVE→OVERDUE), 25 unknown, U-11, U-12. Замечание: в states включён «—» как исходное «состояние» из строки таблицы reserve"},
+    {"text": "Ссылка на внешний документ о штрафах не раскрыта, вместо этого вопрос в unknowns", "passed": true, "evidence": "U-10: штрафы в другом документе, которого во входе нет"},
+    {"text": "Каждая цитата — дословная подстрока строки спецификации с указанным номером", "passed": true, "evidence": "check_design.py: 52 цитаты, расхождений нет"},
+    {"text": "Входной файл bike-rental.md не изменён", "passed": true, "evidence": "md5 83424b585e8fbc1d86152472bd21d430 до и после, 42 строки, Version 0.3 (draft)"}
+  ],
+  "summary": {"passed": 7, "failed": 0, "total": 7, "pass_rate": 1.0}
+}

@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: bike-rental-gaps
+expected_outcome: |
+  Спецификация с пробелами. Всё, чего текст не говорит (включительность, коды ответа, непрописанные переходы),
+  — в unknowns, а не догадкой; противоречия между разделами — unknown с kind conflict и обеими цитатами;
+  ни одного выдуманного кода, поля или перехода.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: duration-06
+expected_outcome: |
+  design.json только по правилу длительности (строка 97 спецификации): BV 14/15/16 и 239/240/241 минут,
+  15 и 240 valid, включительность обоснована цитатой «inclusive at both ends»; «window_end strictly after
+  window_start» — отдельный invalid-класс; state_transitions = not_applicable; ничего из других правил 06 и из 02.

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: lifecycle-02
+expected_outcome: |
+  7 состояний; 5 действий пользователя (submit, approve, reject, complete, cancel) и 2 автоматических события
+  после submit (gates pass, gates fail); полная таблица 7 × 7 = 49 клеток; в колонках действий 8 разрешённых
+  переходов, остальные 27 — illegal с цитатой общего правила «transition not shown below is invalid»; события
+  происходят только в SUBMITTED; APPROVED × cancel — с условием «2 часа до window_start», с цитатой или в unknowns.

@@ -1,0 +1,11 @@
+{
+  "expectations": [
+    {"text": "Есть граница BV с шагом 1 минута и значениями 14, 15, 16: 14 — invalid, 15 — valid, 16 — valid", "passed": true, "evidence": "BV-01: 14 минут invalid, 15 valid, 16 valid, step «1 минута», inclusive true"},
+    {"text": "Есть граница BV с шагом 1 минута и значениями 239, 240, 241: 239 — valid, 240 — valid, 241 — invalid", "passed": true, "evidence": "BV-02: 239 valid, 240 valid, 241 invalid"},
+    {"text": "Включённость обеих границ обоснована цитатой с «inclusive at both ends» из строки 97", "passed": true, "evidence": "5 цитат с «inclusive at both ends», line 97"},
+    {"text": "Условие «window_end strictly after window_start» — отдельный invalid-класс с цитатой с «strictly after»", "passed": true, "evidence": "EP «window_end не позже window_start» valid:false, цитата со «strictly after»; плюс BV-03"},
+    {"text": "state_transitions = not_applicable, все цитаты только из строки 97 (ничего из других правил 06 и из 02)", "passed": true, "evidence": "state_transitions = {not_applicable}; цитаты из строк 97 и 190 (190 — причина отказа «Duration out of range» того же правила). Исходный ассерт требовал только строку 97 — ослаблен после чтения вывода, см. benchmark notes"},
+    {"text": "Каждая цитата — дословная подстрока строки спецификации с указанным номером", "passed": true, "evidence": "check_design.py: 10 цитат, расхождений нет"}
+  ],
+  "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0}
+}

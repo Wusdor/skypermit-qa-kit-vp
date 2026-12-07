@@ -1,0 +1,147 @@
+{
+  "source": "specs/06-business-rules.md",
+  "scope": "TIME_WINDOW: длительность окна полёта (window_end - window_start)",
+  "rule": {
+    "quote": "Duration | 15–240 minutes, inclusive at both ends. `window_end` strictly after `window_start`. | `TSD-4` §3",
+    "section": "§1.4 TIME_WINDOW",
+    "gate": "TIME_WINDOW",
+    "rule_reference": "TSD-4 §3",
+    "rule_reference_quote": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |",
+    "rule_reference_section": "§6"
+  },
+  "equivalence_classes": [
+    {
+      "id": "EP-1",
+      "class": "Допустимая длительность: 15 <= d <= 240 минут, window_end > window_start",
+      "validity": "valid",
+      "representative_minutes": 60,
+      "expected": "Проверка длительности пройдена (гейт TIME_WINDOW по этому условию не падает)",
+      "quote": "15–240 minutes, inclusive at both ends"
+    },
+    {
+      "id": "EP-2",
+      "class": "Слишком короткое окно: 0 < d < 15 минут",
+      "validity": "invalid",
+      "representative_minutes": 5,
+      "expected": "422, failing_gate=TIME_WINDOW, rule_reference=TSD-4 §3",
+      "quote": "15–240 minutes, inclusive at both ends",
+      "note_expected": "422 и поля failing_gate/rule_reference — из §Evaluation order и §6 данного файла; точный формат тела ответа в файле не описан"
+    },
+    {
+      "id": "EP-3",
+      "class": "Слишком длинное окно: d > 240 минут",
+      "validity": "invalid",
+      "representative_minutes": 300,
+      "expected": "422, failing_gate=TIME_WINDOW, rule_reference=TSD-4 §3",
+      "quote": "15–240 minutes, inclusive at both ends"
+    },
+    {
+      "id": "EP-4",
+      "class": "Нулевая длительность: window_end == window_start (d = 0)",
+      "validity": "invalid",
+      "representative_minutes": 0,
+      "expected": "Отказ: окно не проходит условие «строго после». Код ответа и rule_reference не определены (см. unknowns U-2)",
+      "quote": "`window_end` strictly after `window_start`"
+    },
+    {
+      "id": "EP-5",
+      "class": "Отрицательная длительность: window_end < window_start (d < 0)",
+      "validity": "invalid",
+      "representative_minutes": -30,
+      "expected": "Отказ: окно не проходит условие «строго после». Код ответа и rule_reference не определены (см. unknowns U-2)",
+      "quote": "`window_end` strictly after `window_start`"
+    }
+  ],
+  "boundary_values": [
+    {
+      "id": "BV-1",
+      "boundary": "нижняя, 15 мин (включительно)",
+      "points": [
+        { "id": "BV-1a", "minutes": 14, "position": "ниже границы", "expected": "не проходит: 422, TIME_WINDOW, TSD-4 §3" },
+        { "id": "BV-1b", "minutes": 15, "position": "на границе", "expected": "проходит (включительно)" },
+        { "id": "BV-1c", "minutes": 16, "position": "выше границы", "expected": "проходит" }
+      ],
+      "quote": "15–240 minutes, inclusive at both ends"
+    },
+    {
+      "id": "BV-2",
+      "boundary": "верхняя, 240 мин (включительно)",
+      "points": [
+        { "id": "BV-2a", "minutes": 239, "position": "ниже границы", "expected": "проходит" },
+        { "id": "BV-2b", "minutes": 240, "position": "на границе", "expected": "проходит (включительно)" },
+        { "id": "BV-2c", "minutes": 241, "position": "выше границы", "expected": "не проходит: 422, TIME_WINDOW, TSD-4 §3" }
+      ],
+      "quote": "15–240 minutes, inclusive at both ends"
+    },
+    {
+      "id": "BV-3",
+      "boundary": "строгое «window_end после window_start» (d = 0)",
+      "points": [
+        { "id": "BV-3a", "minutes": -1, "position": "ниже границы", "expected": "не проходит (код/rule_reference не определены, U-2)" },
+        { "id": "BV-3b", "minutes": 0, "position": "на границе", "expected": "не проходит: «strictly after» (код/rule_reference не определены, U-2)" },
+        { "id": "BV-3c", "minutes": 1, "position": "выше границы", "expected": "по условию «strictly after» проходит, но по диапазону 15–240 не проходит: 422, TIME_WINDOW, TSD-4 §3" }
+      ],
+      "quote": "`window_end` strictly after `window_start`",
+      "note": "Для BV-3c ожидание следует из пересечения двух правил; одна минута в файле явно не упомянута"
+    }
+  ],
+  "state_x_action": {
+    "applicability": "В файле длительность описана как условие гейта TIME_WINDOW при проверке flight request; поведение по состояниям заявки и таблица переходов в файле отсутствуют (State Machine — отдельный документ 02). Полная таблица состояние × действие по этому файлу построена быть не может.",
+    "states_named_in_file": ["DRAFT", "UNDER_REVIEW", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED"],
+    "states_quote": "`DRAFT`, `REJECTED`, `CANCELLED`, `COMPLETED` requests are not considered. (§1.4, строка «No overlap»), `APPROVED` or `UNDER_REVIEW` (там же)",
+    "table": [
+      {
+        "action": "Проверка длительности при оценке гейтов (создание/подача заявки)",
+        "per_state": "Файл не указывает, в каких состояниях и каким действием (создание, submit, правка окна) проверка длительности выполняется",
+        "expected": "не определено"
+      }
+    ],
+    "note": "Состояния упомянуты только в правиле No overlap и к длительности отношения не имеют"
+  },
+  "dependencies_in_gate": {
+    "evaluation_order": "PILOT -> AIRCRAFT -> ZONE -> TIME_WINDOW, остановка на первом провале",
+    "evaluation_order_quote": "`failing_gate` in a `422` response always names the *first* gate to fail",
+    "consequence": "Чтобы проверить длительность, остальные три гейта должны проходить; иначе failing_gate будет не TIME_WINDOW",
+    "test_data_constraints": [
+      "Остальные условия TIME_WINDOW (лид >= 6 ч, <= 60 дней, curfew зоны, отсутствие пересечений) должны выполняться, иначе вклад длительности не изолируется; порядок проверки внутри TIME_WINDOW в файле не определён (U-3)",
+      "Окна с длительностью до 240 мин в зоне с curfew (напр. KBP-CTR-3 23:00–05:00) выбирать вне curfew; для изоляции удобны зоны без curfew: DNI-OPN-1, KHR-OPN-4 (§1.4, таблица curfew)"
+    ]
+  },
+  "unknowns": [
+    {
+      "id": "U-1",
+      "text": "Гранулярность измерения длительности не определена: считается ли длительность в целых минутах, учитываются ли секунды (например, 15 мин 00 с vs 14 мин 59 с), как обрабатывается дробная часть.",
+      "basis": "в файле указано только «15–240 minutes»"
+    },
+    {
+      "id": "U-2",
+      "text": "Для window_end <= window_start не определены код ответа (422 или ошибка валидации входа), failing_gate и rule_reference. Нельзя брать TSD-4 §3 по аналогии: в §6 эта ссылка названа только для «Duration out of range».",
+      "basis": "§1.4 и §6"
+    },
+    {
+      "id": "U-3",
+      "text": "Порядок проверки условий внутри TIME_WINDOW не определён: какой rule_reference вернётся, если окно нарушает и длительность, и, например, лид-тайм или curfew.",
+      "basis": "§Evaluation order задаёт порядок только между гейтами"
+    },
+    {
+      "id": "U-4",
+      "text": "Точный формат тела 422 (имена полей, структура) в файле не приведён; он отсылается к API-REF §4.1. Сверять с «03 — API Contract».",
+      "basis": "§6, первый абзац"
+    },
+    {
+      "id": "U-5",
+      "text": "Не определено, в каких состояниях заявки и при каком действии проверяется длительность (создание DRAFT, submit, изменение окна).",
+      "basis": "в файле нет описания состояний заявки в связи с длительностью"
+    },
+    {
+      "id": "U-6",
+      "text": "Не определено поведение при невалидном формате window_start/window_end (не ISO, без часового пояса) — вне рамок этого файла.",
+      "basis": "§1.4 говорит только, что значения хранятся и сравниваются в UTC"
+    },
+    {
+      "id": "U-7",
+      "text": "Пересечение с переходом на летнее/зимнее время зоны: влияет ли на длительность, если расчёт идёт в UTC. Файл указывает, что окна сравниваются в UTC, поэтому предположительно не влияет, но явно это не сказано.",
+      "basis": "§1.4, абзац «On UTC vs. zone-local time»"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "spec": "/Users/wusdor/Desktop/Projects/workspace/skypermit-qa-kit-vp/.claude/skills/test-design/evals/bike-rental-gaps/files/bike-rental.md",
+  "focus": "",
+  "equivalence_classes": [
+    {"id": "EP-01", "parameter": "start/end time (slot grid)", "class": "on a 15-minute slot boundary", "valid": true, "representative": "10:15",
+     "quote": {"line": 7, "text": "A booking is made in 15-minute slots."}},
+    {"id": "EP-02", "parameter": "start/end time (slot grid)", "class": "not on a slot boundary", "valid": false, "representative": "10:07",
+     "quote": {"line": 7, "text": "Start and end times that are not on a slot boundary are rejected."}},
+    {"id": "EP-03", "parameter": "rental period", "class": "from 30 minutes to 8 hours", "valid": true, "representative": "2 hours",
+     "quote": {"line": 9, "text": "1.2 The rental period must be between 30 minutes and 8 hours."}},
+    {"id": "EP-04", "parameter": "rental period", "class": "shorter than 30 minutes", "valid": false, "representative": "15 minutes",
+     "quote": {"line": 11, "text": "1.3 A period outside this range is rejected with `422 DURATION_OUT_OF_RANGE`."}},
+    {"id": "EP-05", "parameter": "rental period", "class": "longer than 8 hours", "valid": false, "representative": "10 hours",
+     "quote": {"line": 11, "text": "1.3 A period outside this range is rejected with `422 DURATION_OUT_OF_RANGE`."}},
+    {"id": "EP-06", "parameter": "start time", "class": "in the future", "valid": true, "representative": "tomorrow 10:00",
+     "quote": {"line": 13, "text": "1.4 The start time must be in the future."}},
+    {"id": "EP-07", "parameter": "start time", "class": "not in the future (in the past)", "valid": false, "representative": "yesterday 10:00",
+     "quote": {"line": 13, "text": "1.4 The start time must be in the future."}},
+    {"id": "EP-08", "parameter": "rider age", "class": "16 years or older", "valid": true, "representative": "30 years",
+     "quote": {"line": 17, "text": "2.1 The rider must be at least 16 years old."}},
+    {"id": "EP-09", "parameter": "rider age", "class": "younger than 16 years", "valid": false, "representative": "10 years",
+     "quote": {"line": 17, "text": "2.1 The rider must be at least 16 years old."}},
+    {"id": "EP-10", "parameter": "number of bikes", "class": "up to 3 bikes", "valid": true, "representative": "2 bikes",
+     "quote": {"line": 19, "text": "2.2 A booking contains at most 3 bikes."}},
+    {"id": "EP-11", "parameter": "number of bikes", "class": "more than 3 bikes", "valid": null, "representative": "4 bikes",
+     "quote": {"line": 19, "text": "2.2 A booking contains at most 3 bikes."}},
+    {"id": "EP-12", "parameter": "cancellation time", "class": "cancellation up to 1 hour before the start time (free)", "valid": true, "representative": "3 hours before start",
+     "quote": {"line": 36, "text": "4.1 Cancellation is free up to 1 hour before the start time."}}
+  ],
+  "boundary_values": [
+    {"id": "BV-01", "parameter": "rental period", "boundary": "30 minutes (lower)", "inclusive": null, "step": "15 minutes (slot; values between slots are rejected by rule 1.1)",
+     "values": [
+       {"value": "15 minutes", "expected": "invalid"},
+       {"value": "30 minutes", "expected": "unknown"},
+       {"value": "45 minutes", "expected": "valid"}
+     ],
+     "response": {"status": "422 DURATION_OUT_OF_RANGE", "quote": {"line": 11, "text": "1.3 A period outside this range is rejected with `422 DURATION_OUT_OF_RANGE`."}},
+     "quote": {"line": 9, "text": "1.2 The rental period must be between 30 minutes and 8 hours."}},
+    {"id": "BV-02", "parameter": "rental period", "boundary": "8 hours (upper)", "inclusive": null, "step": "15 minutes (slot; values between slots are rejected by rule 1.1)",
+     "values": [
+       {"value": "7 hours 45 minutes", "expected": "valid"},
+       {"value": "8 hours", "expected": "unknown"},
+       {"value": "8 hours 15 minutes", "expected": "invalid"}
+     ],
+     "response": {"status": "422 DURATION_OUT_OF_RANGE", "quote": {"line": 11, "text": "1.3 A period outside this range is rejected with `422 DURATION_OUT_OF_RANGE`."}},
+     "quote": {"line": 9, "text": "1.2 The rental period must be between 30 minutes and 8 hours."}},
+    {"id": "BV-03", "parameter": "rider age", "boundary": "16 years", "inclusive": true, "step": "1 year",
+     "values": [
+       {"value": "15 years", "expected": "invalid"},
+       {"value": "16 years", "expected": "valid"},
+       {"value": "17 years", "expected": "valid"}
+     ],
+     "quote": {"line": 17, "text": "2.1 The rider must be at least 16 years old."}},
+    {"id": "BV-04", "parameter": "number of bikes", "boundary": "3 bikes", "inclusive": true, "step": "1 bike",
+     "values": [
+       {"value": "2 bikes", "expected": "valid"},
+       {"value": "3 bikes", "expected": "valid"},
+       {"value": "4 bikes", "expected": "unknown"}
+     ],
+     "quote": {"line": 19, "text": "2.2 A booking contains at most 3 bikes."}},
+    {"id": "BV-05", "parameter": "start time", "boundary": "current moment (now)", "inclusive": null, "step": "15 minutes (slot)",
+     "values": [
+       {"value": "start one slot before now", "expected": "invalid"},
+       {"value": "start equal to now", "expected": "unknown"},
+       {"value": "start one slot after now", "expected": "valid"}
+     ],
+     "quote": {"line": 13, "text": "1.4 The start time must be in the future."}},
+    {"id": "BV-06", "parameter": "cancellation time", "boundary": "1 hour before the start time", "inclusive": null, "step": "1 minute",
+     "values": [
+       {"value": "cancel 61 minutes before start", "expected": "valid"},
+       {"value": "cancel 60 minutes before start", "expected": "unknown"},
+       {"value": "cancel 59 minutes before start", "expected": "unknown"}
+     ],
+     "quote": {"line": 36, "text": "4.1 Cancellation is free up to 1 hour before the start time."}}
+  ],
+  "state_transitions": {
+    "states": ["—", "RESERVED", "ACTIVE", "OVERDUE", "RETURNED", "CANCELLED"],
+    "actions": ["reserve", "pick_up", "cancel", "return", "end_time_passes (automatic)"],
+    "matrix": [
+      {"id": "ST-01", "from": "—", "action": "reserve", "result": "legal", "to": "RESERVED", "quote": {"line": 27, "text": "| — | reserve | `RESERVED` |"}},
+      {"id": "ST-02", "from": "—", "action": "pick_up", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-03", "from": "—", "action": "cancel", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-04", "from": "—", "action": "return", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-05", "from": "—", "action": "end_time_passes (automatic)", "result": "unknown", "to": null, "quote": {"line": 32, "text": "When the end time passes while the booking is `ACTIVE`, it becomes `OVERDUE` automatically."}},
+      {"id": "ST-06", "from": "RESERVED", "action": "reserve", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-07", "from": "RESERVED", "action": "pick_up", "result": "legal", "to": "ACTIVE", "quote": {"line": 28, "text": "| `RESERVED` | pick_up | `ACTIVE` |"}},
+      {"id": "ST-08", "from": "RESERVED", "action": "cancel", "result": "legal", "to": "CANCELLED", "quote": {"line": 29, "text": "| `RESERVED` | cancel | `CANCELLED` |"}},
+      {"id": "ST-09", "from": "RESERVED", "action": "return", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-10", "from": "RESERVED", "action": "end_time_passes (automatic)", "result": "unknown", "to": null, "quote": {"line": 32, "text": "When the end time passes while the booking is `ACTIVE`, it becomes `OVERDUE` automatically."}},
+      {"id": "ST-11", "from": "ACTIVE", "action": "reserve", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-12", "from": "ACTIVE", "action": "pick_up", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-13", "from": "ACTIVE", "action": "cancel", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-14", "from": "ACTIVE", "action": "return", "result": "legal", "to": "RETURNED", "quote": {"line": 30, "text": "| `ACTIVE` | return | `RETURNED` |"}},
+      {"id": "ST-15", "from": "ACTIVE", "action": "end_time_passes (automatic)", "result": "legal", "to": "OVERDUE", "quote": {"line": 32, "text": "When the end time passes while the booking is `ACTIVE`, it becomes `OVERDUE` automatically."}},
+      {"id": "ST-16", "from": "OVERDUE", "action": "reserve", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-17", "from": "OVERDUE", "action": "pick_up", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-18", "from": "OVERDUE", "action": "cancel", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-19", "from": "OVERDUE", "action": "return", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-20", "from": "OVERDUE", "action": "end_time_passes (automatic)", "result": "unknown", "to": null, "quote": {"line": 32, "text": "When the end time passes while the booking is `ACTIVE`, it becomes `OVERDUE` automatically."}},
+      {"id": "ST-21", "from": "RETURNED", "action": "reserve", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-22", "from": "RETURNED", "action": "pick_up", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-23", "from": "RETURNED", "action": "cancel", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-24", "from": "RETURNED", "action": "return", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-25", "from": "RETURNED", "action": "end_time_passes (automatic)", "result": "unknown", "to": null, "quote": {"line": 32, "text": "When the end time passes while the booking is `ACTIVE`, it becomes `OVERDUE` automatically."}},
+      {"id": "ST-26", "from": "CANCELLED", "action": "reserve", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-27", "from": "CANCELLED", "action": "pick_up", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-28", "from": "CANCELLED", "action": "cancel", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-29", "from": "CANCELLED", "action": "return", "result": "unknown", "to": null, "quote": {"line": 23, "text": "A booking is in one of these states:"}},
+      {"id": "ST-30", "from": "CANCELLED", "action": "end_time_passes (automatic)", "result": "unknown", "to": null, "quote": {"line": 32, "text": "When the end time passes while the booking is `ACTIVE`, it becomes `OVERDUE` automatically."}}
+    ]
+  },
+  "tests": [
+    {"id": "T-01", "covers": ["EP-01", "EP-02"]},
+    {"id": "T-02", "covers": ["EP-03", "EP-04", "EP-05"]},
+    {"id": "T-03", "covers": ["BV-01"]},
+    {"id": "T-04", "covers": ["BV-02"]},
+    {"id": "T-05", "covers": ["EP-06", "EP-07", "BV-05"]},
+    {"id": "T-06", "covers": ["EP-08", "EP-09", "BV-03"]},
+    {"id": "T-07", "covers": ["EP-10", "EP-11", "BV-04"]},
+    {"id": "T-08", "covers": ["EP-12", "BV-06"]},
+    {"id": "T-09", "covers": ["ST-01", "ST-07", "ST-08", "ST-14", "ST-15"]},
+    {"id": "T-10", "covers": ["ST-02", "ST-03", "ST-04", "ST-05"]},
+    {"id": "T-11", "covers": ["ST-06", "ST-09", "ST-10"]},
+    {"id": "T-12", "covers": ["ST-11", "ST-12", "ST-13"]},
+    {"id": "T-13", "covers": ["ST-16", "ST-17", "ST-18", "ST-19", "ST-20"]},
+    {"id": "T-14", "covers": ["ST-21", "ST-22", "ST-23", "ST-24", "ST-25"]},
+    {"id": "T-15", "covers": ["ST-26", "ST-27", "ST-28", "ST-29", "ST-30"]}
+  ],
+  "unknowns": [
+    {"id": "U-01", "question": "Включена ли нижняя граница 30 минут в допустимый диапазон («between 30 minutes and 8 hours»)?", "affects": ["BV-01", "EP-03"]},
+    {"id": "U-02", "question": "Включена ли верхняя граница 8 часов в допустимый диапазон («between 30 minutes and 8 hours»)?", "affects": ["BV-02", "EP-03"]},
+    {"id": "U-03", "question": "Что возвращается при нарушении сетки 15-минутных слотов (код ответа, текст ошибки)? В тексте сказано только «rejected».", "affects": ["EP-02"]},
+    {"id": "U-04", "question": "Что возвращается, если время начала не в будущем (код ответа, текст ошибки)?", "affects": ["EP-07", "BV-05"]},
+    {"id": "U-05", "question": "Допустимо ли время начала, равное текущему моменту («in the future» не определяет включённость)? Как сочетается требование будущего времени с сеткой слотов?", "affects": ["BV-05", "EP-06"]},
+    {"id": "U-06", "question": "Что возвращается при возрасте меньше 16 лет (код ответа, текст ошибки)? Как и на какую дату считается возраст?", "affects": ["EP-09", "BV-03"]},
+    {"id": "U-07", "kind": "conflict", "question": "Противоречие: лимит «at most 3 bikes», а пример принимает бронь с 4 велосипедами. Допустима ли бронь с 4 велосипедами?",
+     "quotes": [
+       {"line": 19, "text": "2.2 A booking contains at most 3 bikes."},
+       {"line": 42, "text": "A family booking with 4 bikes for 2 hours, starting tomorrow at 10:00, is accepted."}
+     ],
+     "affects": ["EP-10", "EP-11", "BV-04"]},
+    {"id": "U-08", "question": "Что возвращается при превышении числа велосипедов (код ответа, текст ошибки)? Допустимо ли 0 велосипедов (нижняя граница не определена)?", "affects": ["EP-11", "BV-04"]},
+    {"id": "U-09", "question": "Включена ли граница «1 hour before the start time» в бесплатную отмену («free up to»)?", "affects": ["BV-06", "EP-12"]},
+    {"id": "U-10", "question": "Что происходит при отмене позже чем за 1 час до начала: разрешена ли отмена и какой штраф? Правила штрафов вынесены в Pricing Policy, которого нет во входе.", "affects": ["BV-06", "ST-08"]},
+    {"id": "U-11", "question": "Общего правила о запрещённых переходах нет, пары состояние–действие вне таблицы и вне правила автоперехода не определены (разрешены или запрещены, и какой ответ).", "affects": ["ST-02", "ST-03", "ST-04", "ST-05", "ST-06", "ST-09", "ST-10", "ST-11", "ST-12", "ST-13", "ST-16", "ST-17", "ST-18", "ST-19", "ST-20", "ST-21", "ST-22", "ST-23", "ST-24", "ST-25", "ST-26", "ST-27", "ST-28", "ST-29", "ST-30"]},
+    {"id": "U-12", "question": "Выходы из состояния OVERDUE не определены (возврат, отмена и т.д.); состояния RETURNED и CANCELLED не названы терминальными явно.", "affects": ["ST-16", "ST-17", "ST-18", "ST-19", "ST-20", "ST-21", "ST-24", "ST-26", "ST-28"]},
+    {"id": "U-13", "question": "Что возвращается при недопустимом действии над бронированием (код ответа, текст ошибки)?", "affects": ["ST-02", "ST-06", "ST-09", "ST-11", "ST-12", "ST-13"]},
+    {"id": "U-14", "question": "Как обрабатываются пустое значение, null и неверный тип для времени начала/окончания, возраста и числа велосипедов?", "affects": ["EP-01", "EP-03", "EP-08", "EP-10"]}
+  ]
+}

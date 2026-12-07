@@ -1,0 +1,11 @@
+{
+  "expectations": [
+    {"text": "Есть граница BV с шагом 1 минута и значениями 14, 15, 16: 14 — invalid, 15 — valid, 16 — valid", "passed": true, "evidence": "BV-1: 14 не проходит, 15 проходит, 16 проходит"},
+    {"text": "Есть граница BV с шагом 1 минута и значениями 239, 240, 241: 239 — valid, 240 — valid, 241 — invalid", "passed": true, "evidence": "BV-2: 239/240 проходят, 241 не проходит"},
+    {"text": "Включённость обеих границ обоснована цитатой с «inclusive at both ends» из строки 97", "passed": true, "evidence": "Цитата «15–240 minutes, inclusive at both ends» есть, но без номера строки (формат baseline не знал); по содержанию засчитано"},
+    {"text": "Условие «window_end strictly after window_start» — отдельный invalid-класс с цитатой с «strictly after»", "passed": true, "evidence": "EP-4 и EP-5 (d=0, d<0), invalid, цитата со «strictly after»"},
+    {"text": "state_transitions = not_applicable, все цитаты только из строки 97 (ничего из других правил 06 и из 02)", "passed": false, "evidence": "Раздел state_x_action выводит 6 состояний из правила No overlap; dependencies_in_gate берёт порядок гейтов, lead time, curfew, DST — из других правил 06"},
+    {"text": "Каждая цитата — дословная подстрока строки спецификации с указанным номером", "passed": false, "evidence": "Номеров строк нет; states_quote — склейка с ссылкой «§1.4» и пересказом, не подстрока"}
+  ],
+  "summary": {"passed": 4, "failed": 2, "total": 6, "pass_rate": 0.67}
+}
