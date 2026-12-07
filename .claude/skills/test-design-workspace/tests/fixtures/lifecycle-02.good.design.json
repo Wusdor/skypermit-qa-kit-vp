@@ -1,0 +1,1140 @@
+{
+ "spec": "specs/02-state-machine.md",
+ "focus": "",
+ "equivalence_classes": [
+  {
+   "id": "EP-01",
+   "parameter": "cancel из APPROVED: время до window_start",
+   "class": "отмена за 2 часа и более до window_start",
+   "valid": true,
+   "representative": "за 24 часа до window_start",
+   "quote": {
+    "line": 61,
+    "text": "**up to 2 hours before `window_start`**"
+   }
+  },
+  {
+   "id": "EP-02",
+   "parameter": "cancel из APPROVED: время до window_start",
+   "class": "отмена ближе чем за 2 часа до window_start",
+   "valid": false,
+   "representative": "за 30 минут до window_start",
+   "quote": {
+    "line": 61,
+    "text": "Closer than that, the"
+   }
+  },
+  {
+   "id": "EP-03",
+   "parameter": "reject: note",
+   "class": "note передан",
+   "valid": true,
+   "representative": "непустой note",
+   "quote": {
+    "line": 35,
+    "text": "| `UNDER_REVIEW` | reject | `REJECTED` | Reviewer-only; `note` required |"
+   }
+  },
+  {
+   "id": "EP-04",
+   "parameter": "reject: note",
+   "class": "note не передан",
+   "valid": false,
+   "representative": "запрос без note",
+   "quote": {
+    "line": 35,
+    "text": "| `UNDER_REVIEW` | reject | `REJECTED` | Reviewer-only; `note` required |"
+   }
+  },
+  {
+   "id": "EP-05",
+   "parameter": "approve/reject: инициатор",
+   "class": "ревьюер (передан X-Reviewer-Id)",
+   "valid": true,
+   "representative": "запрос с X-Reviewer-Id",
+   "quote": {
+    "line": 34,
+    "text": "Reviewer-only (`X-Reviewer-Id`)"
+   }
+  },
+  {
+   "id": "EP-06",
+   "parameter": "approve/reject: инициатор",
+   "class": "не ревьюер (нет X-Reviewer-Id)",
+   "valid": false,
+   "representative": "запрос без X-Reviewer-Id",
+   "quote": {
+    "line": 34,
+    "text": "Reviewer-only (`X-Reviewer-Id`)"
+   }
+  },
+  {
+   "id": "EP-07",
+   "parameter": "состояние другой заявки для проверки пересечения расписания (valid = учитывается)",
+   "class": "APPROVED, UNDER_REVIEW",
+   "valid": true,
+   "representative": "другая заявка в APPROVED",
+   "quote": {
+    "line": 65,
+    "text": "Only `APPROVED` and `UNDER_REVIEW` requests"
+   }
+  },
+  {
+   "id": "EP-08",
+   "parameter": "состояние другой заявки для проверки пересечения расписания (valid = учитывается)",
+   "class": "DRAFT, REJECTED, CANCELLED, COMPLETED (невидимы)",
+   "valid": false,
+   "representative": "другая заявка в CANCELLED",
+   "quote": {
+    "line": 67,
+    "text": "`DRAFT`, `REJECTED`, `CANCELLED` and `COMPLETED` are invisible to it"
+   }
+  },
+  {
+   "id": "EP-09",
+   "parameter": "complete: источник перевода в COMPLETED",
+   "class": "maintenance-эндпоинт",
+   "valid": true,
+   "representative": "вызов maintenance-эндпоинта",
+   "quote": {
+    "line": 36,
+    "text": "Maintenance endpoint only"
+   }
+  },
+  {
+   "id": "EP-10",
+   "parameter": "complete: источник перевода в COMPLETED",
+   "class": "вывод из истёкшего времени (не через maintenance-эндпоинт)",
+   "valid": false,
+   "representative": "window_start/окно полёта прошло, вызова нет",
+   "quote": {
+    "line": 36,
+    "text": "never inferred from elapsed time"
+   }
+  }
+ ],
+ "boundary_values": [
+  {
+   "id": "BV-01",
+   "parameter": "cancel из APPROVED: время до window_start",
+   "boundary": "2 часа до window_start",
+   "inclusive": null,
+   "step": "1 минута (единица времени в тексте — часы; минута — наименьшая разумная единица, текст другой шаг не задаёт)",
+   "values": [
+    {
+     "value": "за 2 ч 1 мин до window_start",
+     "expected": "valid"
+    },
+    {
+     "value": "за 2 ч 0 мин до window_start",
+     "expected": "unknown"
+    },
+    {
+     "value": "за 1 ч 59 мин до window_start",
+     "expected": "invalid"
+    }
+   ],
+   "response": {
+    "status": "409",
+    "quote": {
+     "line": 62,
+     "text": "reject it (`409` — this is a state-transition"
+    }
+   },
+   "quote": {
+    "line": 61,
+    "text": "up to 2 hours before `window_start`"
+   }
+  }
+ ],
+ "state_transitions": {
+  "states": [
+   "DRAFT",
+   "SUBMITTED",
+   "UNDER_REVIEW",
+   "APPROVED",
+   "REJECTED",
+   "CANCELLED",
+   "COMPLETED"
+  ],
+  "actions": [
+   "submit",
+   "approve",
+   "reject",
+   "complete",
+   "cancel",
+   "gates pass (automatic)",
+   "gates fail (automatic)"
+  ],
+  "matrix": [
+   {
+    "id": "ST-01",
+    "from": "DRAFT",
+    "action": "submit",
+    "result": "legal",
+    "to": "SUBMITTED → immediately UNDER_REVIEW or REJECTED",
+    "quote": {
+     "line": 31,
+     "text": "| `DRAFT` | submit | `SUBMITTED` → immediately `UNDER_REVIEW` or `REJECTED` | Gates run synchronously; caller never observes `SUBMITTED` at rest |"
+    }
+   },
+   {
+    "id": "ST-02",
+    "from": "DRAFT",
+    "action": "approve",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-03",
+    "from": "DRAFT",
+    "action": "reject",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-04",
+    "from": "DRAFT",
+    "action": "complete",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-05",
+    "from": "DRAFT",
+    "action": "cancel",
+    "result": "legal",
+    "to": "CANCELLED",
+    "quote": {
+     "line": 37,
+     "text": "| `DRAFT` | cancel | `CANCELLED` | Operator-initiated |"
+    }
+   },
+   {
+    "id": "ST-06",
+    "from": "DRAFT",
+    "action": "gates pass (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 25,
+     "text": "listed here is illegal and must return `409`**"
+    }
+   },
+   {
+    "id": "ST-07",
+    "from": "DRAFT",
+    "action": "gates fail (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 25,
+     "text": "listed here is illegal and must return `409`**"
+    }
+   },
+   {
+    "id": "ST-08",
+    "from": "SUBMITTED",
+    "action": "submit",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-09",
+    "from": "SUBMITTED",
+    "action": "approve",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-10",
+    "from": "SUBMITTED",
+    "action": "reject",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-11",
+    "from": "SUBMITTED",
+    "action": "complete",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-12",
+    "from": "SUBMITTED",
+    "action": "cancel",
+    "result": "legal",
+    "to": "CANCELLED",
+    "quote": {
+     "line": 38,
+     "text": "| `SUBMITTED` | cancel | `CANCELLED` | Operator-initiated — only reachable in the narrow window before gates resolve it automatically |"
+    }
+   },
+   {
+    "id": "ST-13",
+    "from": "SUBMITTED",
+    "action": "gates pass (automatic)",
+    "result": "legal",
+    "to": "UNDER_REVIEW",
+    "quote": {
+     "line": 32,
+     "text": "| `SUBMITTED` | (gates pass, automatic) | `UNDER_REVIEW` | Not a caller-invoked action — part of the submit call's own outcome |"
+    }
+   },
+   {
+    "id": "ST-14",
+    "from": "SUBMITTED",
+    "action": "gates fail (automatic)",
+    "result": "legal",
+    "to": "REJECTED",
+    "quote": {
+     "line": 33,
+     "text": "| `SUBMITTED` | (gates fail, automatic) | `REJECTED` | Same — `failing_gate`/`rejection_reason` populated |"
+    }
+   },
+   {
+    "id": "ST-15",
+    "from": "UNDER_REVIEW",
+    "action": "submit",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-16",
+    "from": "UNDER_REVIEW",
+    "action": "approve",
+    "result": "legal",
+    "to": "APPROVED",
+    "quote": {
+     "line": 34,
+     "text": "| `UNDER_REVIEW` | approve | `APPROVED` | Reviewer-only (`X-Reviewer-Id`); writes a `ReviewAction` row |"
+    }
+   },
+   {
+    "id": "ST-17",
+    "from": "UNDER_REVIEW",
+    "action": "reject",
+    "result": "legal",
+    "to": "REJECTED",
+    "quote": {
+     "line": 35,
+     "text": "| `UNDER_REVIEW` | reject | `REJECTED` | Reviewer-only; `note` required |"
+    }
+   },
+   {
+    "id": "ST-18",
+    "from": "UNDER_REVIEW",
+    "action": "complete",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-19",
+    "from": "UNDER_REVIEW",
+    "action": "cancel",
+    "result": "legal",
+    "to": "CANCELLED",
+    "quote": {
+     "line": 39,
+     "text": "| `UNDER_REVIEW` | cancel | `CANCELLED` | Operator-initiated |"
+    }
+   },
+   {
+    "id": "ST-20",
+    "from": "UNDER_REVIEW",
+    "action": "gates pass (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 25,
+     "text": "listed here is illegal and must return `409`**"
+    }
+   },
+   {
+    "id": "ST-21",
+    "from": "UNDER_REVIEW",
+    "action": "gates fail (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 25,
+     "text": "listed here is illegal and must return `409`**"
+    }
+   },
+   {
+    "id": "ST-22",
+    "from": "APPROVED",
+    "action": "submit",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-23",
+    "from": "APPROVED",
+    "action": "approve",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-24",
+    "from": "APPROVED",
+    "action": "reject",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-25",
+    "from": "APPROVED",
+    "action": "complete",
+    "result": "legal",
+    "to": "COMPLETED",
+    "quote": {
+     "line": 36,
+     "text": "| `APPROVED` | complete | `COMPLETED` | Maintenance endpoint only — never inferred from elapsed time |"
+    }
+   },
+   {
+    "id": "ST-26",
+    "from": "APPROVED",
+    "action": "cancel",
+    "result": "legal",
+    "to": "CANCELLED",
+    "quote": {
+     "line": 40,
+     "text": "| `APPROVED` | cancel | `CANCELLED` | Operator-initiated, **only** up to 2 hours before `window_start` — see cancellation deadline below |"
+    }
+   },
+   {
+    "id": "ST-27",
+    "from": "APPROVED",
+    "action": "gates pass (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 25,
+     "text": "listed here is illegal and must return `409`**"
+    }
+   },
+   {
+    "id": "ST-28",
+    "from": "APPROVED",
+    "action": "gates fail (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 25,
+     "text": "listed here is illegal and must return `409`**"
+    }
+   },
+   {
+    "id": "ST-29",
+    "from": "REJECTED",
+    "action": "submit",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-30",
+    "from": "REJECTED",
+    "action": "approve",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-31",
+    "from": "REJECTED",
+    "action": "reject",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-32",
+    "from": "REJECTED",
+    "action": "complete",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-33",
+    "from": "REJECTED",
+    "action": "cancel",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-34",
+    "from": "REJECTED",
+    "action": "gates pass (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 42,
+     "text": "`REJECTED`→anything"
+    }
+   },
+   {
+    "id": "ST-35",
+    "from": "REJECTED",
+    "action": "gates fail (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 42,
+     "text": "`REJECTED`→anything"
+    }
+   },
+   {
+    "id": "ST-36",
+    "from": "CANCELLED",
+    "action": "submit",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-37",
+    "from": "CANCELLED",
+    "action": "approve",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-38",
+    "from": "CANCELLED",
+    "action": "reject",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-39",
+    "from": "CANCELLED",
+    "action": "complete",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-40",
+    "from": "CANCELLED",
+    "action": "cancel",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-41",
+    "from": "CANCELLED",
+    "action": "gates pass (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 42,
+     "text": "`CANCELLED`→anything"
+    }
+   },
+   {
+    "id": "ST-42",
+    "from": "CANCELLED",
+    "action": "gates fail (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 42,
+     "text": "`CANCELLED`→anything"
+    }
+   },
+   {
+    "id": "ST-43",
+    "from": "COMPLETED",
+    "action": "submit",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-44",
+    "from": "COMPLETED",
+    "action": "approve",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-45",
+    "from": "COMPLETED",
+    "action": "reject",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-46",
+    "from": "COMPLETED",
+    "action": "complete",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-47",
+    "from": "COMPLETED",
+    "action": "cancel",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 3,
+     "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+    },
+    "response": {
+     "status": "409",
+     "quote": {
+      "line": 3,
+      "text": "**Any\ntransition not shown below is invalid and must return `409`**"
+     }
+    }
+   },
+   {
+    "id": "ST-48",
+    "from": "COMPLETED",
+    "action": "gates pass (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 43,
+     "text": "`COMPLETED`→anything"
+    }
+   },
+   {
+    "id": "ST-49",
+    "from": "COMPLETED",
+    "action": "gates fail (automatic)",
+    "result": "illegal",
+    "to": null,
+    "quote": {
+     "line": 43,
+     "text": "`COMPLETED`→anything"
+    }
+   }
+  ]
+ },
+ "tests": [
+  {
+   "id": "T-01",
+   "covers": [
+    "BV-01",
+    "EP-01",
+    "EP-02",
+    "ST-26"
+   ]
+  },
+  {
+   "id": "T-02",
+   "covers": [
+    "ST-01"
+   ]
+  },
+  {
+   "id": "T-03",
+   "covers": [
+    "ST-05"
+   ]
+  },
+  {
+   "id": "T-04",
+   "covers": [
+    "ST-12"
+   ]
+  },
+  {
+   "id": "T-05",
+   "covers": [
+    "ST-13",
+    "ST-14"
+   ]
+  },
+  {
+   "id": "T-06",
+   "covers": [
+    "ST-16",
+    "EP-05",
+    "EP-06"
+   ]
+  },
+  {
+   "id": "T-07",
+   "covers": [
+    "ST-17",
+    "EP-03",
+    "EP-04"
+   ]
+  },
+  {
+   "id": "T-08",
+   "covers": [
+    "ST-19"
+   ]
+  },
+  {
+   "id": "T-09",
+   "covers": [
+    "ST-25",
+    "EP-09",
+    "EP-10"
+   ]
+  },
+  {
+   "id": "T-10",
+   "covers": [
+    "ST-02",
+    "ST-03",
+    "ST-04",
+    "ST-06",
+    "ST-07"
+   ]
+  },
+  {
+   "id": "T-11",
+   "covers": [
+    "ST-08",
+    "ST-09",
+    "ST-10",
+    "ST-11"
+   ]
+  },
+  {
+   "id": "T-12",
+   "covers": [
+    "ST-15",
+    "ST-18",
+    "ST-20",
+    "ST-21"
+   ]
+  },
+  {
+   "id": "T-13",
+   "covers": [
+    "ST-22",
+    "ST-23",
+    "ST-24",
+    "ST-27",
+    "ST-28"
+   ]
+  },
+  {
+   "id": "T-14",
+   "covers": [
+    "ST-29",
+    "ST-30",
+    "ST-31",
+    "ST-32",
+    "ST-33",
+    "ST-34",
+    "ST-35"
+   ]
+  },
+  {
+   "id": "T-15",
+   "covers": [
+    "ST-36",
+    "ST-37",
+    "ST-38",
+    "ST-39",
+    "ST-40",
+    "ST-41",
+    "ST-42"
+   ]
+  },
+  {
+   "id": "T-16",
+   "covers": [
+    "ST-43",
+    "ST-44",
+    "ST-45",
+    "ST-46",
+    "ST-47",
+    "ST-48",
+    "ST-49"
+   ]
+  },
+  {
+   "id": "T-17",
+   "covers": [
+    "EP-07",
+    "EP-08"
+   ]
+  }
+ ],
+ "unknowns": [
+  {
+   "id": "U-01",
+   "question": "Включена ли граница ровно в 2 часа до window_start: разрешена ли отмена APPROVED за ровно 2 ч 0 мин? Текст говорит «up to 2 hours before», включённость не уточняет.",
+   "affects": [
+    "BV-01",
+    "ST-26",
+    "T-01"
+   ]
+  },
+  {
+   "id": "U-02",
+   "question": "Какой код ответа и тело ошибки при reject без note и при approve/reject без X-Reviewer-Id? Текст называет только 409 для недопустимых переходов.",
+   "affects": [
+    "EP-04",
+    "EP-06"
+   ]
+  },
+  {
+   "id": "U-03",
+   "question": "Что происходит при cancel APPROVED, если window_start уже наступил или прошёл (отрицательное время до window_start)? Текст определяет только «до» и «ближе чем за 2 часа».",
+   "affects": [
+    "BV-01",
+    "EP-02",
+    "ST-26"
+   ]
+  },
+  {
+   "id": "U-04",
+   "question": "Учитывается ли заявка в состоянии SUBMITTED проверкой пересечения расписания? В списках учитываемых и невидимых состояний SUBMITTED не упомянут.",
+   "affects": [
+    "EP-07",
+    "EP-08"
+   ]
+  },
+  {
+   "id": "U-05",
+   "kind": "conflict",
+   "question": "Достижим ли cancel из SUBMITTED: таблица говорит, что допустим в «узком окне», а описание состояния — что заявка не наблюдается в SUBMITTED и покидает его немедленно. Как воспроизвести cancel из SUBMITTED и каков ожидаемый исход?",
+   "quotes": [
+    {
+     "line": 38,
+     "text": "only reachable in the narrow window before gates resolve it automatically"
+    },
+    {
+     "line": 51,
+     "text": "a request should never be observed sitting in `SUBMITTED`."
+    }
+   ],
+   "affects": [
+    "ST-12",
+    "ST-08",
+    "ST-09",
+    "ST-10",
+    "ST-11"
+   ]
+  },
+  {
+   "id": "U-06",
+   "question": "Что возвращается, если пытаются перевести APPROVED в COMPLETED не через maintenance-эндпоинт (другой роутер, обычный клиент)? Текст не описывает ответ.",
+   "affects": [
+    "EP-10",
+    "ST-25"
+   ]
+  },
+  {
+   "id": "U-07",
+   "question": "Правила отмены и проверки пересечения расписания частично определены в других документах (docs/06-business-rules.md §5, TSD-4 §6) и в миграции supabase/migrations/0001_init.sql, которых нет во входе; границы пересечения (по каким полям и как сравниваются окна) в этом файле не заданы.",
+   "affects": [
+    "BV-01",
+    "EP-07",
+    "EP-08"
+   ]
+  },
+  {
+   "id": "U-08",
+   "question": "Какие коды ответа у автоматических событий (gates pass / gates fail) вне состояния SUBMITTED? Это не вызовы клиента, текст о них молчит; клетки помечены illegal только по общему правилу.",
+   "affects": [
+    "ST-06",
+    "ST-07",
+    "ST-20",
+    "ST-21",
+    "ST-27",
+    "ST-28",
+    "ST-34",
+    "ST-35",
+    "ST-41",
+    "ST-42",
+    "ST-48",
+    "ST-49"
+   ]
+  }
+ ]
+}
