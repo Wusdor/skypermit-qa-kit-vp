@@ -138,7 +138,7 @@
    "id": "EP-13",
    "parameter": "cancellation time",
    "class": "cancellation later than 1 hour before the start time (not free; terms not defined)",
-   "valid": null,
+   "valid": "unknown",
    "representative": "30 minutes before start",
    "quote": {
     "line": 36,

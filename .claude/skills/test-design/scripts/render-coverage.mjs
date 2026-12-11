@@ -79,6 +79,7 @@ function collectQuotes(d) {
   };
   const withResp = (el) => {
     add(el.quote, el.id, 'цитата');
+    add(el.condition?.quote, el.id, 'condition');
     for (const r of arr(el.response)) add(r?.quote, el.id, 'response');
   };
   arr(d.equivalence_classes).forEach(withResp);
@@ -297,9 +298,13 @@ function stSection(d) {
       const us = unknownsFor(m.id);
       const badges = us.map((u) => `<span class="ub ${u.kind === 'conflict' ? 'conflict' : ''}" title="${esc(u.question)}">${esc(u.id)}</span>`).join('');
       let body;
-      if (m.result === 'legal') body = `→ <b>${esc(m.to)}</b>`;
-      else if (m.result === 'illegal') {
-        const codes = arr(m.response).map((r) => r.status).filter((x) => x != null);
+      // response: «name: status» для значения поля ответа, иначе просто status.
+      const codes = arr(m.response).filter((r) => r?.status != null).map((r) => (r.name ? `${r.name}: ${r.status}` : r.status));
+      if (m.result === 'legal') {
+        body = `→ <b>${esc(m.to)}</b>`;
+        if (m.condition?.text) body += `<div class="cond small" title="строка ${esc(m.condition.quote?.line)}">если: ${esc(m.condition.text)}</div>`;
+        if (codes.length) body += `<div class="small">${esc(codes.join(' / '))}</div>`;
+      } else if (m.result === 'illegal') {
         body = codes.length ? esc(codes.join(' / ')) : 'illegal';
       } else body = us.length ? '' : '?';
       h += `<td class="${m.result === 'legal' || m.result === 'illegal' ? m.result : 'unknown'}" title="${esc(m.id)}">${body}${badges}<span class="cid">${esc(m.id)}</span></td>`;
@@ -365,7 +370,7 @@ svg{width:100%;height:auto;display:block}.seg{stroke:var(--line)}.seg.valid{fill
 .glyph.valid{color:var(--valid)}.glyph.invalid{color:var(--invalid)}.glyph.unknown{color:var(--unk)}.ze{font-size:12px;color:var(--mut)}
 .scroll{overflow-x:auto}table.t{border-collapse:collapse;width:100%}.t th,.t td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}.t th{background:var(--card);font-weight:600}
 .st td{min-width:92px;position:relative;padding-bottom:16px}.st td.legal{background:var(--validbg)}.st td.illegal{background:var(--invalidbg)}.st td.unknown{background:var(--unkbg)}.st td.none{color:var(--mut);font-style:italic}
-.cid{position:absolute;right:4px;bottom:1px;font-size:10px;color:var(--mut)}.ub{display:inline-block;border:1px solid var(--unk);color:var(--unk);border-radius:8px;padding:0 5px;font-size:11px;margin-right:3px}.ub.conflict{border-color:var(--conf);color:var(--conf);font-weight:600}
+.cond{color:var(--mut);margin-top:2px}.cid{position:absolute;right:4px;bottom:1px;font-size:10px;color:var(--mut)}.ub{display:inline-block;border:1px solid var(--unk);color:var(--unk);border-radius:8px;padding:0 5px;font-size:11px;margin-right:3px}.ub.conflict{border-color:var(--conf);color:var(--conf);font-weight:600}
 .creations{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.ch{font-weight:600}.cr{border:1px dashed var(--line);border-radius:6px;padding:3px 8px;background:var(--card)}
 .banner{border:1px solid var(--unk);background:var(--unkbg);border-radius:6px;padding:8px 12px}
 tr.bad td{background:var(--invalidbg)}.notfound{color:var(--invalid)}.okmark{color:var(--valid)}
