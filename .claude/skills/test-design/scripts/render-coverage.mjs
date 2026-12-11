@@ -241,7 +241,10 @@ function zoomStrip(bv) {
       return `<div class="zp ${cls}${i === 1 ? ' mid' : ''}"><span class="glyph ${cls}">${cls === 'valid' ? '●' : cls === 'invalid' ? '■' : '◆'}</span><span class="zv">${esc(v.value)}</span><span class="ze">${esc(EXP_LABEL[cls])}</span></div>`;
     })
     .join('');
-  return `<div class="zoom"><div class="zh"><b>${esc(bv.id)}</b> ${esc(bv.boundary)} <span class="muted">· ${esc(incl)} · шаг: ${esc(bv.step ?? 'не указан')}</span></div><div class="zrow">${cells}</div></div>`;
+  // response: «name: status» для значения поля ответа, иначе просто status.
+  const resp = arr(bv.response).filter((r) => r?.status != null).map((r) => (r.name ? `${r.name}: ${r.status}` : r.status));
+  const respLine = resp.length ? `<div class="small">ответ при нарушении: ${esc(resp.join(' / '))}</div>` : '';
+  return `<div class="zoom"><div class="zh"><b>${esc(bv.id)}</b> ${esc(bv.boundary)} <span class="muted">· ${esc(incl)} · шаг: ${esc(bv.step ?? 'не указан')}</span></div><div class="zrow">${cells}</div>${respLine}</div>`;
 }
 
 function boundariesSection(d) {

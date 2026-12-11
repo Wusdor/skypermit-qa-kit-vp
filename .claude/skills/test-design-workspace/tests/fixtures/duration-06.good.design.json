@@ -79,13 +79,24 @@
      "expected": "valid"
     }
    ],
-   "response": {
-    "status": "TSD-4 §3",
-    "quote": {
-     "line": 190,
-     "text": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |"
+   "response": [
+    {
+     "name": "failing_gate",
+     "status": "TIME_WINDOW",
+     "quote": {
+      "line": 190,
+      "text": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |"
+     }
+    },
+    {
+     "name": "rule_reference",
+     "status": "TSD-4 §3",
+     "quote": {
+      "line": 190,
+      "text": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |"
+     }
     }
-   },
+   ],
    "quote": {
     "line": 97,
     "text": "15–240 minutes, inclusive at both ends."
@@ -111,13 +122,24 @@
      "expected": "invalid"
     }
    ],
-   "response": {
-    "status": "TSD-4 §3",
-    "quote": {
-     "line": 190,
-     "text": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |"
+   "response": [
+    {
+     "name": "failing_gate",
+     "status": "TIME_WINDOW",
+     "quote": {
+      "line": 190,
+      "text": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |"
+     }
+    },
+    {
+     "name": "rule_reference",
+     "status": "TSD-4 §3",
+     "quote": {
+      "line": 190,
+      "text": "| `TIME_WINDOW` | Duration out of range | `TSD-4 §3` |"
+     }
     }
-   },
+   ],
    "quote": {
     "line": 97,
     "text": "15–240 minutes, inclusive at both ends."

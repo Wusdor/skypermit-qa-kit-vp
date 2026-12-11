@@ -41,24 +41,51 @@ for name, must_fail in CASES.items():
     failed += not ok
     print(f"{'PASS' if ok else 'FAIL'}  {name}: exit={p.returncode}, провалено={fails or 'ничего'}")
 
-# render-coverage.mjs: фикстура -> ожидаемый код выхода и подстрока вывода (None — не проверяется)
+# render-coverage.mjs: фикстура -> (код выхода, подстрока stdout, подстрока HTML); None — не проверяется.
+# --spec передаётся явно: поле spec в фикстурах может быть путём с другой машины.
 RENDER = ROOT / ".claude/skills/test-design/scripts/render-coverage.mjs"
 RENDER_CASES = {
-    "duration-06.good": (0, None),
-    "lifecycle-02.good": (0, None),
-    "bike-rental-gaps.good": (0, None),
-    "duration-06.bad-quote": (1, "not found"),
-    "duration-06.bad-no-ep": (1, "structure: BV-01 без EP-классов"),
+    "duration-06.good": (0, None, "ответ при нарушении: failing_gate: TIME_WINDOW / rule_reference: TSD-4 §3"),
+    "lifecycle-02.good": (0, None, None),
+    "lifecycle-02.good-condition": (0, None, "если: only up to 2 hours before window_start"),
+    "bike-rental-gaps.good": (0, None, None),
+    "duration-06.bad-quote": (1, "not found", None),
+    "duration-06.bad-no-ep": (1, "structure: BV-01 без EP-классов", None),
+    "lifecycle-02.bad-condition-line": (1, "not found", None),
 }
 total = len(CASES) + len(RENDER_CASES)
 with tempfile.TemporaryDirectory() as tmp:
-    for name, (code, needle) in RENDER_CASES.items():
+    for name, (code, needle, html_needle) in RENDER_CASES.items():
+        case = name.split(".")[0]
         fx = HERE / "fixtures" / f"{name}.design.json"
-        p = subprocess.run(["node", str(RENDER), str(fx), "--out", tmp], cwd=ROOT,
-                           capture_output=True, text=True)
-        ok = p.returncode == code and (needle is None or needle in p.stdout)
+        p = subprocess.run(["node", str(RENDER), str(fx), "--out", tmp, "--spec", str(SPECS[case])],
+                           cwd=ROOT, capture_output=True, text=True)
+        html = Path(tmp, f"{name}.coverage.html")
+        html_text = html.read_text(encoding="utf-8") if html.exists() else ""
+        ok = (p.returncode == code and (needle is None or needle in p.stdout)
+              and (html_needle is None or html_needle in html_text))
         failed += not ok
         print(f"{'PASS' if ok else 'FAIL'}  render {name}: exit={p.returncode}, ожидали {code}")
+        if not ok:
+            print(p.stdout, p.stderr)
+
+# leak_check.py: настоящий SKILL.md — без утечек; копия с подмешанными фразами из входов — exit 1.
+LEAK = HERE / "leak_check.py"
+skill = ROOT / ".claude/skills/test-design/SKILL.md"
+with tempfile.TemporaryDirectory() as tmp:
+    leaky = Path(tmp, "SKILL.md")
+    leaky.write_text(skill.read_text(encoding="utf-8")
+                     + "\n- Пример: отмена за 2 часа до старта.\n- Цитата: any transition not shown below.\n",
+                     encoding="utf-8")
+    for label, path, code, needles in [
+        ("SKILL.md без утечек", skill, 0, []),
+        ("SKILL.md с подмешанной утечкой", leaky, 1, ["«2 hour»", "«any transition not»"]),
+    ]:
+        p = subprocess.run([sys.executable, str(LEAK), str(path)], cwd=ROOT, capture_output=True, text=True)
+        ok = p.returncode == code and all(n in p.stdout for n in needles)
+        failed += not ok
+        total += 1
+        print(f"{'PASS' if ok else 'FAIL'}  leak {label}: exit={p.returncode}, ожидали {code}")
         if not ok:
             print(p.stdout, p.stderr)
 
