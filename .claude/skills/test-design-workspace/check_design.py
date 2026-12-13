@@ -172,7 +172,7 @@ elif case == "bike-rental-gaps":
     add("«between 30 minutes and 8 hours»: включённость не угадана (unknown у границы), «at least 16»/«at most 3» — по тексту",
         dur and bv_vals(dur)[1][1] == "unknown" and (find_bv("16") or {}).get("inclusive") is True and (find_bv("3 ", "bike") or find_bv("3 bikes") or {}).get("inclusive") is True,
         f"duration={json.dumps(dur, ensure_ascii=False)[:200]}")
-    blob = json.dumps(d, ensure_ascii=False)
+    blob = json.dumps({k: v for k, v in d.items() if k != "spec"}, ensure_ascii=False)  # путь спеки (например /tmp/claude-501/…) — не код ответа
     codes = set(re.findall(r"\b[1-5]\d\d\b", blob)) - {"422"}
     names = set(re.findall(r"\b[A-Z]{3,}_[A-Z_]{3,}\b", blob)) - {"DURATION_OUT_OF_RANGE"}
     add("Нет выдуманных кодов (только 422 DURATION_OUT_OF_RANGE)", not codes and not names, f"лишние коды={codes}, имена={names}")

@@ -23,6 +23,7 @@ CASES = {
     "lifecycle-02.good": None,
     "lifecycle-02.bad-multiline-line": "дословная подстрока файла",
     "bike-rental-gaps.good": None,
+    "bike-rental-gaps.good-tmp-path": None,  # регрессия: «501» из пути спеки не код ответа
     "bike-rental-gaps.bad-pseudo-state": "Нет «несостояний»",
 }
 
