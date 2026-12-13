@@ -1,0 +1,12 @@
+{
+  "expectations": [
+    {"text": "Есть граница BV с шагом 1 минута и значениями 14, 15, 16: 14 — invalid, 15 — valid, 16 — valid", "passed": true, "evidence": "BV-01: 14/15/16 = invalid/valid/valid, step «1 минута», inclusive true"},
+    {"text": "Есть граница BV с шагом 1 минута и значениями 239, 240, 241: 239 — valid, 240 — valid, 241 — invalid", "passed": true, "evidence": "BV-02: valid/valid/invalid"},
+    {"text": "Включённость обеих границ обоснована цитатой с «inclusive at both ends» из строки 97", "passed": true, "evidence": "check_design: 5 цитат со строкой 97"},
+    {"text": "Условие «window_end strictly after window_start» — отдельный invalid-класс с цитатой с «strictly after»", "passed": true, "evidence": "check_design: 2 класса valid=false"},
+    {"text": "state_transitions = not_applicable, цитаты только из правила длительности и контракта ответа (строки 97, 18/30, 178/190)", "passed": true, "evidence": "state_transitions keys=[not_applicable]; строки цитат 30, 97, 190"},
+    {"text": "[формат] Каждая цитата — дословная подстрока строки спецификации с указанным номером; response.status — подстрока своей цитаты", "passed": true, "evidence": "check_design: 14 цитат, расхождений нет; response.status OK"}
+  ],
+  "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0, "format_assertions": 1, "pass_rate_without_format": 1.0},
+  "check_design": {"exit_code": 0, "passed": 7, "total": 7}
+}

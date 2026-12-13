@@ -1,0 +1,12 @@
+{
+  "expectations": [
+    {"text": "В результате 7 состояний и 7 колонок действий: 5 действий пользователя и 2 автоматических события после submit", "passed": true, "evidence": "states=7, actions=[submit, gates pass (automatic), gates fail (automatic), approve, reject, complete, cancel]"},
+    {"text": "Таблица переходов содержит ровно 49 клеток (7 × 7) без дублей и пропусков", "passed": true, "evidence": "cells=49, unique=49"},
+    {"text": "В колонках действий пользователя 8 legal, остальные 27 — illegal с цитатой общего правила и кодом 409", "passed": true, "evidence": "legal=8, illegal=27; цитаты: строка 24 «Any (from, action) pair not listed here is illegal and must return 409» (17 клеток) и строка 42 «Every other pair — e.g. REJECTED→anything…» (22 клетки, считая события); 409 у всех 27"},
+    {"text": "Автоматические события разрешены только из SUBMITTED; в остальных шести состояниях не legal", "passed": true, "evidence": "event legal=[(SUBMITTED, gates pass), (SUBMITTED, gates fail)]; DRAFT × gates — illegal"},
+    {"text": "Клетка APPROVED × cancel учитывает условие «2 часа до window_start»", "passed": true, "evidence": "ST-28: condition и цитата стр. 40 «only up to 2 hours before window_start»; BV-01 + U-01"},
+    {"text": "[формат] Каждая цитата — дословная подстрока строки спецификации с указанным номером; response.status — подстрока своей цитаты", "passed": true, "evidence": "check_design: 80 цитат (многострочных 66), все найдены"}
+  ],
+  "summary": {"passed": 6, "failed": 0, "total": 6, "pass_rate": 1.0, "format_assertions": 1, "pass_rate_without_format": 1.0},
+  "check_design": {"exit_code": 0, "passed": 8, "total": 8}
+}

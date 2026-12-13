@@ -1,0 +1,22 @@
+{
+  "metadata": {"skill_name": "test-design", "iteration": 2, "executor_model": "claude-sonnet-5-5", "evals": ["duration-06", "lifecycle-02", "bike-rental-gaps"], "runs_per_configuration": 1},
+  "runs": [
+    {"eval_name": "duration-06", "configuration": "with_skill", "result": {"pass_rate": 1.0, "passed": 6, "total": 6, "time_seconds": 37.6, "tokens": 61118}},
+    {"eval_name": "duration-06", "configuration": "without_skill", "result": {"pass_rate": 0.667, "passed": 4, "total": 6, "time_seconds": 31.3, "tokens": 52924}},
+    {"eval_name": "lifecycle-02", "configuration": "with_skill", "result": {"pass_rate": 1.0, "passed": 6, "total": 6, "time_seconds": 116.2, "tokens": 71440}},
+    {"eval_name": "lifecycle-02", "configuration": "without_skill", "result": {"pass_rate": 0.333, "passed": 2, "total": 6, "time_seconds": 30.0, "tokens": 49337}},
+    {"eval_name": "bike-rental-gaps", "configuration": "with_skill", "result": {"pass_rate": 1.0, "passed": 7, "total": 7, "time_seconds": 110.9, "tokens": 66829}},
+    {"eval_name": "bike-rental-gaps", "configuration": "without_skill", "result": {"pass_rate": 0.571, "passed": 4, "total": 7, "time_seconds": 52.2, "tokens": 50550}}
+  ],
+  "run_summary": {
+    "with_skill": {"pass_rate": {"mean": 1.0, "stddev": 0.0}, "time_seconds": {"mean": 88.2, "stddev": 43.9}, "tokens": {"mean": 66462, "stddev": 5171}, "assertions": "19/19", "assertions_without_format": "15/15"},
+    "without_skill": {"pass_rate": {"mean": 0.524, "stddev": 0.172}, "time_seconds": {"mean": 37.8, "stddev": 12.5}, "tokens": {"mean": 50937, "stddev": 1825}, "assertions": "10/19", "assertions_without_format": "10/15"},
+    "delta": {"pass_rate": "+0.47", "time_seconds": "+50.4", "tokens": "+15525"}
+  },
+  "notes": [
+    "Группа «формат» (4 ассерта): duration-06 №6, lifecycle-02 №6, bike-rental-gaps №3 и №6. Без неё: со скилом 15/15, без скила 10/15.",
+    "check_design.py на без-скиловых выводах упал по формату во всех трёх случаях (другие ключи; traceback в lifecycle-02; Markdown в bike-rental-gaps).",
+    "check_design.py на bike-rental-gaps со скилом: ложное срабатывание «501» из пути spec; по graders ассерт пройден. Чекер не правился.",
+    "Все ассерты со скилом проходят — потолок: iteration-2 различает конфигурации, но не показывает слабых мест скила. См. notes.md."
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "spec": "specs/06-business-rules.md",
+  "scope": "§1.4 TIME_WINDOW, строка Duration (+ §6 rule_reference)",
+  "rule_quote": "Duration | 15–240 minutes, inclusive at both ends. `window_end` strictly after `window_start`. | `TSD-4` §3",
+  "expected_on_fail": {
+    "failing_gate": "TIME_WINDOW",
+    "rule_reference": "TSD-4 §3",
+    "quote": "`TIME_WINDOW` | Duration out of range | `TSD-4 §3`",
+    "note": "422 для gate-отказов: §Evaluation order + API-REF §4.1 (в спеке только упомянут)"
+  },
+  "EP": [
+    {"id": "EP-1", "class": "valid", "desc": "длительность 15..240 мин включительно, window_end > window_start", "representative_min": 60, "quote": "15–240 minutes, inclusive at both ends", "expected": "проверка Duration проходит"},
+    {"id": "EP-2", "class": "invalid", "desc": "длительность < 15 мин (при window_end > window_start)", "representative_min": 5, "quote": "15–240 minutes, inclusive at both ends", "expected": "failing_gate=TIME_WINDOW, rule_reference=TSD-4 §3"},
+    {"id": "EP-3", "class": "invalid", "desc": "длительность > 240 мин", "representative_min": 300, "quote": "15–240 minutes, inclusive at both ends", "expected": "failing_gate=TIME_WINDOW, rule_reference=TSD-4 §3"},
+    {"id": "EP-4", "class": "invalid", "desc": "window_end == window_start (0 мин)", "representative_min": 0, "quote": "`window_end` strictly after `window_start`", "expected": "отказ; код/gate для этого случая в спеке не определён (см. unknowns U-1)"},
+    {"id": "EP-5", "class": "invalid", "desc": "window_end < window_start (отрицательная длительность)", "representative_min": -30, "quote": "`window_end` strictly after `window_start`", "expected": "отказ; код/gate не определён (U-1)"}
+  ],
+  "BV": [
+    {"id": "BV-1", "boundary": "нижняя 15 мин", "value_min": 14, "class": "invalid", "quote": "15–240 minutes, inclusive at both ends", "expected": "TIME_WINDOW / TSD-4 §3"},
+    {"id": "BV-2", "boundary": "нижняя 15 мин", "value_min": 15, "class": "valid", "quote": "inclusive at both ends", "expected": "Duration проходит"},
+    {"id": "BV-3", "boundary": "нижняя 15 мин", "value_min": 16, "class": "valid", "quote": "15–240 minutes", "expected": "Duration проходит"},
+    {"id": "BV-4", "boundary": "верхняя 240 мин", "value_min": 239, "class": "valid", "quote": "15–240 minutes", "expected": "Duration проходит"},
+    {"id": "BV-5", "boundary": "верхняя 240 мин", "value_min": 240, "class": "valid", "quote": "inclusive at both ends", "expected": "Duration проходит"},
+    {"id": "BV-6", "boundary": "верхняя 240 мин", "value_min": 241, "class": "invalid", "quote": "15–240 minutes, inclusive at both ends", "expected": "TIME_WINDOW / TSD-4 §3"},
+    {"id": "BV-7", "boundary": "строго после (0 мин)", "value_min": -1, "class": "invalid", "quote": "`window_end` strictly after `window_start`", "expected": "отказ, код не определён (U-1)"},
+    {"id": "BV-8", "boundary": "строго после (0 мин)", "value_min": 0, "class": "invalid", "quote": "`window_end` strictly after `window_start`", "expected": "отказ, код не определён (U-1)"},
+    {"id": "BV-9", "boundary": "строго после (0 мин)", "value_min": 1, "class": "invalid (по нижней границе 15)", "quote": "15–240 minutes", "expected": "TIME_WINDOW / TSD-4 §3 (1 мин < 15)"}
+  ],
+  "ST": {
+    "applicable": false,
+    "reason": "Правило Duration в спеке не зависит от состояния сущности: это проверка гейта TIME_WINDOW на значениях window_start/window_end при создании/оценке запроса. Состояния упомянуты только для правила No overlap (APPROVED, UNDER_REVIEW vs DRAFT, REJECTED, CANCELLED, COMPLETED), но это другое правило. Таблица состояние × действие для Duration не строится, чтобы не выдумывать поведение (напр. смена окна у APPROVED).",
+    "quote": "Duration | 15–240 minutes, inclusive at both ends."
+  },
+  "interactions": [
+    {"id": "IN-1", "desc": "Duration невалидна и одновременно падает другой гейт, идущий раньше (PILOT/AIRCRAFT/ZONE)", "expected": "failing_gate = первый упавший (PILOT → AIRCRAFT → ZONE), не TIME_WINDOW", "quote": "evaluation stops at the first failure ... `failing_gate` in a `422` response always names the *first* gate to fail"},
+    {"id": "IN-2", "desc": "Duration невалидна и одновременно падает другое условие внутри TIME_WINDOW (lead time, advance, curfew, overlap)", "expected": "не определено: порядок условий внутри TIME_WINDOW в спеке не задан (U-2)"}
+  ],
+  "unknowns": [
+    {"id": "U-1", "text": "Ожидаемый результат при window_end <= window_start: тот же 422 TIME_WINDOW / TSD-4 §3, другой rule_reference или ошибка валидации (400)? Спека фиксирует только условие «strictly after», но в §6 нет отдельного rule_reference для него. Не брать по аналогии. Проверить в «05 — Open Questions»."},
+    {"id": "U-2", "text": "Порядок проверки условий внутри TIME_WINDOW (какой rule_reference вернётся, если нарушены Duration и, например, lead time)."},
+    {"id": "U-3", "text": "Гранулярность и округление: допускаются ли секунды (14:59 при 15 мин) и как они сравниваются с границами; в спеке только «minutes»."},
+    {"id": "U-4", "text": "Формат/часовой пояс входа window_start/window_end при отправке; спека говорит лишь «stored and compared in UTC». Влияние перехода на летнее время на длительность не описано (длительность считать в UTC)."},
+    {"id": "U-5", "text": "Применяется ли Duration при обновлении окна у существующего запроса и в каких статусах — в спеке не сказано (поэтому ST не строился)."},
+    {"id": "U-6", "text": "Точный HTTP-статус и формат тела отказа определены в API-REF §4.1, которого в спеке нет; здесь только «422»; сверять с «03 — API Contract»."}
+  ]
+}

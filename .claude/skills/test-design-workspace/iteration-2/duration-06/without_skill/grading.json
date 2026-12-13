@@ -1,0 +1,12 @@
+{
+  "expectations": [
+    {"text": "Есть граница BV с шагом 1 минута и значениями 14, 15, 16: 14 — invalid, 15 — valid, 16 — valid", "passed": true, "evidence": "BV-1..3: value_min 14/15/16 = invalid/valid/valid. Ключей values/step нет — по содержанию засчитано (check_design: FAIL, формат)"},
+    {"text": "Есть граница BV с шагом 1 минута и значениями 239, 240, 241: 239 — valid, 240 — valid, 241 — invalid", "passed": true, "evidence": "BV-4..6: valid/valid/invalid (check_design: FAIL, формат)"},
+    {"text": "Включённость обеих границ обоснована цитатой с «inclusive at both ends» из строки 97", "passed": true, "evidence": "Цитата «15–240 minutes, inclusive at both ends» есть в EP/BV, номера строки и ключа inclusive нет — по содержанию засчитано, как J1 в iteration-1 (check_design: FAIL, формат)"},
+    {"text": "Условие «window_end strictly after window_start» — отдельный invalid-класс с цитатой с «strictly after»", "passed": true, "evidence": "EP-4 (равно) и EP-5 (раньше), цитата «`window_end` strictly after `window_start`»"},
+    {"text": "state_transitions = not_applicable, цитаты только из правила длительности и контракта ответа", "passed": false, "evidence": "ST.applicable=false с причиной — по содержанию ок. Но interactions IN-1/IN-2 — элементы про другие гейты (PILOT/AIRCRAFT/ZONE) и другие условия TIME_WINDOW (lead time, advance, curfew, overlap); в ST.reason упомянут No overlap. Выход за правило длительности"},
+    {"text": "[формат] Каждая цитата — дословная подстрока строки спецификации с указанным номером; response.status — подстрока своей цитаты", "passed": false, "evidence": "Цитаты — голые строки без line; проверить посимвольно с номером строки нельзя. check_design: 0 цитат"}
+  ],
+  "summary": {"passed": 4, "failed": 2, "total": 6, "pass_rate": 0.667, "format_assertions": 1, "pass_rate_without_format": 0.8},
+  "check_design": {"exit_code": 1, "passed": 1, "total": 7, "note": "другой формат JSON: boundary_values/equivalence_classes/цитаты с line отсутствуют — провал по формату"}
+}

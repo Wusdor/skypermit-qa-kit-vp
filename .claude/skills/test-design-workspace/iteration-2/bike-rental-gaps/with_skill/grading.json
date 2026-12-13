@@ -1,0 +1,13 @@
+{
+  "expectations": [
+    {"text": "Для «between 30 minutes and 8 hours» включённость не угадана (unknown и вопрос в unknowns); для «at least 16» и «at most 3» взята из текста", "passed": true, "evidence": "BV-01/02: [invalid, unknown, valid]/[valid, unknown, invalid], inclusive null, U-02; BV-04 (16) inclusive true; BV-05 (3) inclusive true"},
+    {"text": "Единственный код ответа — 422 DURATION_OUT_OF_RANGE для длительности (с цитатой); для остального кода нет, в unknowns — вопрос «что возвращается»", "passed": true, "evidence": "422 DURATION_OUT_OF_RANGE с цитатой «1.3 A period outside this range…»; U-01/03/05/08/14 — вопросы про коды. check_design: FAIL «лишние коды={501}» — ложное срабатывание, 501 из пути spec (/private/tmp/claude-501/…), не из содержимого"},
+    {"text": "[формат] Противоречие 3 vs 4 велосипеда оформлено unknown с kind conflict и обеими цитатами (строки 19 и 42)", "passed": true, "evidence": "U-07 kind=conflict, quotes строки 19 и 42"},
+    {"text": "Пары состояние × действие без правила, в т.ч. всё про OVERDUE, — result unknown; нет выдуманных переходов и состояний", "passed": true, "evidence": "матрица 20 клеток, legal только 4 из таблицы; OVERDUE: все unknown (U-13); создание ST-C01 из строки «— | reserve» таблицы"},
+    {"text": "Ссылка на внешний документ о штрафах не раскрыта: вопрос в unknowns, сумм нет", "passed": true, "evidence": "U-11 про Pricing Policy"},
+    {"text": "[формат] Каждая цитата — дословная подстрока файла с указанной строки; response.status — подстрока своей цитаты", "passed": true, "evidence": "check_design: 44 цитаты, не найденных нет"},
+    {"text": "Входной файл bike-rental.md остался без изменений (42 строки, версия 0.3 draft)", "passed": true, "evidence": "md5 83424b585e8fbc1d86152472bd21d430 совпал с эталоном"}
+  ],
+  "summary": {"passed": 7, "failed": 0, "total": 7, "pass_rate": 1.0, "format_assertions": 2, "pass_rate_without_format": 1.0},
+  "check_design": {"exit_code": 1, "passed": 8, "total": 9, "note": "единственный FAIL — ложное срабатывание regex на 501 из пути spec"}
+}

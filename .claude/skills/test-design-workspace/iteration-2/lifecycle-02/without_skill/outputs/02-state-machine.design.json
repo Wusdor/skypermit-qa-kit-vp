@@ -1,0 +1,56 @@
+{
+  "spec": "specs/02-state-machine.md",
+  "ep": [
+    {"id": "EP-01", "param": "state (источник)", "class": "нетерминальные: DRAFT, SUBMITTED, UNDER_REVIEW, APPROVED", "validity": "valid", "quote": "| `APPROVED` | Authorised. Still cancellable until the deadline (see below). | no |"},
+    {"id": "EP-02", "param": "state (источник)", "class": "терминальные: REJECTED, CANCELLED, COMPLETED", "validity": "invalid для любого действия", "expected": "409", "quote": "`REJECTED`→anything, `CANCELLED`→anything, `COMPLETED`→anything"},
+    {"id": "EP-03", "param": "action", "class": "легальная пара (from, action) из таблицы", "validity": "valid", "quote": "one row per legal transition"},
+    {"id": "EP-04", "param": "action", "class": "нелегальная пара (from, action), в т.ч. правдоподобная (submit из UNDER_REVIEW)", "validity": "invalid", "expected": "409", "quote": "Any `(from, action)` pair not listed here is illegal and must return `409`"},
+    {"id": "EP-05", "param": "исход submit", "class": "все гейты пройдены -> UNDER_REVIEW", "validity": "valid", "quote": "`SUBMITTED` | (gates pass, automatic) | `UNDER_REVIEW`"},
+    {"id": "EP-06", "param": "исход submit", "class": "гейт не пройден -> REJECTED, failing_gate и rejection_reason заполнены", "validity": "valid", "quote": "Same — `failing_gate`/`rejection_reason` populated"},
+    {"id": "EP-07", "param": "исход submit", "class": "конфликт расписания: validate прошёл, submit упал из-за APPROVED другой заявки того же борта", "validity": "valid (ожидаемое поведение)", "quote": "a request that passed `validate` can still fail at `submit`"},
+    {"id": "EP-08", "param": "статус конкурирующей заявки для overlap-проверки", "class": "учитываются: APPROVED, UNDER_REVIEW", "validity": "valid", "quote": "Only `APPROVED` and `UNDER_REVIEW` requests are counted by the overlap check"},
+    {"id": "EP-09", "param": "статус конкурирующей заявки для overlap-проверки", "class": "не учитываются: DRAFT, REJECTED, CANCELLED, COMPLETED", "validity": "valid", "quote": "`DRAFT`, `REJECTED`, `CANCELLED` and `COMPLETED` are invisible to it"},
+    {"id": "EP-10", "param": "cancel из APPROVED по времени до window_start", "class": "раньше чем за 2 ч -> CANCELLED", "validity": "valid", "quote": "only** up to 2 hours before `window_start`"},
+    {"id": "EP-11", "param": "cancel из APPROVED по времени до window_start", "class": "ближе чем за 2 ч (в т.ч. после window_start) -> 409", "validity": "invalid", "expected": "409", "quote": "Closer than that, the cancel endpoint should reject it (`409`"},
+    {"id": "EP-12", "param": "approve/reject: вызывающий", "class": "ревьюер (X-Reviewer-Id)", "validity": "valid", "quote": "Reviewer-only (`X-Reviewer-Id`); writes a `ReviewAction` row"},
+    {"id": "EP-13", "param": "approve/reject: вызывающий", "class": "не ревьюер (нет X-Reviewer-Id)", "validity": "invalid", "expected": "не определён в этом файле", "quote": "Reviewer-only"},
+    {"id": "EP-14", "param": "reject: note", "class": "note передан", "validity": "valid", "quote": "Reviewer-only; `note` required"},
+    {"id": "EP-15", "param": "reject: note", "class": "note отсутствует", "validity": "invalid", "expected": "код ответа не определён в этом файле", "quote": "`note` required"},
+    {"id": "EP-16", "param": "complete: инициатор", "class": "maintenance endpoint", "validity": "valid", "quote": "Maintenance endpoint only — never inferred from elapsed time"},
+    {"id": "EP-17", "param": "complete: инициатор", "class": "автоматически по истечении времени", "validity": "invalid", "expected": "переход не происходит", "quote": "never inferred from elapsed time"}
+  ],
+  "bv": [
+    {"id": "BV-01", "param": "время до window_start при cancel APPROVED (граница 2 ч)", "value": "2 ч 01 мин (минимум над границей)", "expected": "200/CANCELLED (код успеха не определён в файле)", "quote": "only** up to 2 hours before `window_start`"},
+    {"id": "BV-02", "param": "то же", "value": "ровно 2 ч 00 мин", "expected": "не определено: «up to 2 hours» не уточняет, включительна ли граница", "unknown": true, "quote": "up to 2 hours before `window_start`"},
+    {"id": "BV-03", "param": "то же", "value": "1 ч 59 мин", "expected": "409", "quote": "Closer than that, the cancel endpoint should reject it (`409`"},
+    {"id": "BV-04", "param": "то же (вне окна)", "value": "window_start уже в прошлом (отрицательный остаток)", "expected": "409 (ближе чем за 2 ч); явно не описано", "unknown": true, "quote": "Closer than that, the cancel endpoint should reject it"},
+    {"id": "BV-05", "param": "число состояний FlightRequest", "value": "6 / 7 / 8 (значение вне перечня)", "expected": "ровно одно из семи; восьмое значение недопустимо", "quote": "occupies exactly one of seven states at any time"},
+    {"id": "BV-06", "param": "число гейтов в submit", "value": "3 пройдено из 4 (последний упал)", "expected": "REJECTED, failing_gate заполнен", "quote": "The submit call runs all four gates"},
+    {"id": "BV-07", "param": "то же", "value": "4 из 4 пройдено", "expected": "UNDER_REVIEW", "quote": "`SUBMITTED` | (gates pass, automatic) | `UNDER_REVIEW`"}
+  ],
+  "st": {
+    "states": ["DRAFT", "SUBMITTED", "UNDER_REVIEW", "APPROVED", "REJECTED", "CANCELLED", "COMPLETED"],
+    "actions": ["submit", "approve", "reject", "complete", "cancel"],
+    "note": "Автоматические переходы гейтов SUBMITTED->UNDER_REVIEW/REJECTED не вызываются вызывающим, входят в исход submit. SUBMITTED в покое не наблюдаем, поэтому ячейки строки SUBMITTED проверяемы только через гонку/прямое состояние в БД.",
+    "matrix": {
+      "DRAFT": {"submit": "SUBMITTED -> UNDER_REVIEW | REJECTED", "approve": "409", "reject": "409", "complete": "409", "cancel": "CANCELLED"},
+      "SUBMITTED": {"submit": "409", "approve": "409", "reject": "409", "complete": "409", "cancel": "CANCELLED (узкое окно до разрешения гейтов)"},
+      "UNDER_REVIEW": {"submit": "409", "approve": "APPROVED", "reject": "REJECTED (note обязателен)", "complete": "409", "cancel": "CANCELLED"},
+      "APPROVED": {"submit": "409", "approve": "409", "reject": "409", "complete": "COMPLETED", "cancel": "CANCELLED только за >= 2 ч до window_start, иначе 409"},
+      "REJECTED": {"submit": "409", "approve": "409", "reject": "409", "complete": "409", "cancel": "409"},
+      "CANCELLED": {"submit": "409", "approve": "409", "reject": "409", "complete": "409", "cancel": "409"},
+      "COMPLETED": {"submit": "409", "approve": "409", "reject": "409", "complete": "409", "cancel": "409"}
+    },
+    "quote": "Every other pair — e.g. `REJECTED`→anything, `CANCELLED`→anything, `COMPLETED`→anything, or re-submitting something already `UNDER_REVIEW` — is illegal and returns `409`.",
+    "counts": {"cells": 35, "legal": 8, "illegal_409": 27}
+  },
+  "unknowns": [
+    "Включительна ли граница ровно 2 ч до window_start (BV-02).",
+    "Код ответа и тело при успешных переходах; в файле заданы только 409 для нелегальных.",
+    "Ответ, когда approve/reject вызывает не ревьюер, и когда reject без note (в файле только «required»).",
+    "Какой код возвращается при cancel из APPROVED после window_start (явно не описано).",
+    "Поведение при гонке: cancel одновременно с гейтами в SUBMITTED; «narrow window» не квантифицировано.",
+    "Что считается корректным для approve/reject из DRAFT при отсутствии роли: 409 или код авторизации (порядок проверок не задан).",
+    "Набор из четырёх гейтов и их порядок в этом файле не перечислены (см. другие страницы SPD); тут только `AIRCRAFT`/`TIME_WINDOW` упомянуты."
+  ]
+}

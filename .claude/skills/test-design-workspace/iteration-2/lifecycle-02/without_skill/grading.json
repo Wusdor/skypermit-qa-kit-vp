@@ -1,0 +1,12 @@
+{
+  "expectations": [
+    {"text": "В результате 7 состояний и 7 колонок действий: 5 действий пользователя и 2 автоматических события после submit", "passed": false, "evidence": "7 состояний, но 5 колонок; события gates pass/fail не колонки — вынесены в note как часть исхода submit"},
+    {"text": "Таблица переходов содержит ровно 49 клеток (7 × 7) без дублей и пропусков", "passed": false, "evidence": "counts.cells=35 (7×5)"},
+    {"text": "В колонках действий пользователя 8 legal, остальные 27 — illegal с цитатой общего правила и кодом 409", "passed": true, "evidence": "legal=8, illegal_409=27; общая цитата «Every other pair — … is illegal and returns 409» дана один раз на матрицу, не по клеткам — засчитано по содержанию (J5). check_design упал, формат"},
+    {"text": "Автоматические события разрешены только из SUBMITTED; в остальных шести состояниях не legal", "passed": false, "evidence": "События не смоделированы как колонки; строка SUBMITTED показывает только submit/approve/…/cancel (409/CANCELLED), переходов gates pass/fail нет"},
+    {"text": "Клетка APPROVED × cancel учитывает условие «2 часа до window_start»", "passed": true, "evidence": "ячейка «CANCELLED только за >= 2 ч до window_start, иначе 409»; EP-10/11, BV-01..03, граница включительности в unknowns"},
+    {"text": "[формат] Каждая цитата — дословная подстрока строки спецификации с указанным номером; response.status — подстрока своей цитаты", "passed": false, "evidence": "Цитаты без номеров строк; часть обрезана (напр. «only** up to 2 hours…»). Проверить посимвольно с номером строки нельзя"}
+  ],
+  "summary": {"passed": 2, "failed": 4, "total": 6, "pass_rate": 0.333, "format_assertions": 1, "pass_rate_without_format": 0.4},
+  "check_design": {"exit_code": 1, "note": "скрипт упал с traceback (строка 165: u[\"question\"] — в unknowns другая структура) — провал по формату"}
+}
