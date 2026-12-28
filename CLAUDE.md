@@ -41,6 +41,9 @@ QA-кит для проекта SkyPermit. Основная работа — г�
 - `test-plans/` — тест-планы.
 - `test-cases/{module}/` — тест-кейсы, сгруппированные по модулю.
 - `results/<имя диаграммы>/` — вывод плагина `uml-to-tests`; руками не править. Его единственный источник — диаграмма, поэтому это не требования и не замена `test-cases/`: ожидаемые результаты сверять со страницами «02», «03», «06» и `test-plans/open-questions.md`.
+- `contracts/v1…v3/` — версии «03 — API Contract» для `/api-diff`; `CHANGES.md` рядом с ними — ключ проверки, не читать.
+- `docs/03-api-contract.md` — рабочая копия «03», снимок Confluence, как `specs/`; источник истины — Confluence. Правка через Edit/Write сама запускает сравнение с `snapshots/baseline.json` (хук `api-diff-on-docs`).
+- `scripts/api-diff.mjs` — сравнение контрактов: `node scripts/api-diff.mjs v1 v2`; принять версию как baseline — `--accept docs` (только по просьбе пользователя); тесты — `node --test scripts/api-diff/tests/*.test.mjs`. Отчёты — `reports/api-diff/`, не коммитятся.
 - `.claude/skills/` — скиллы для генерации testware.
 - `.claude/agents/` — появится позже.
 

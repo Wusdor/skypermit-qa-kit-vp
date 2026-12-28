@@ -1,0 +1,700 @@
+{
+  "source": "docs/03-api-contract.md",
+  "base_path": "/api/v1",
+  "endpoints": {
+    "GET /aircraft": {
+      "number": null,
+      "section": "Registry",
+      "requires_header": null,
+      "access": [],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [],
+      "from_text": true
+    },
+    "GET /aircraft/{id}": {
+      "number": 6,
+      "section": "Registry",
+      "requires_header": null,
+      "access": [
+        "owner",
+        "reviewer"
+      ],
+      "request_fields": {},
+      "response_fields": [
+        "weight_band"
+      ],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Retrieve an aircraft, including derived weight band (owning operator, or any reviewer)"
+      ]
+    },
+    "GET /auth/me": {
+      "number": null,
+      "section": "Authentication & authorisation",
+      "requires_header": null,
+      "access": [
+        "operator"
+      ],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [
+        401
+      ],
+      "purpose": [
+        "The logged-in operator's profile, or `401`"
+      ]
+    },
+    "GET /flight-requests": {
+      "number": 12,
+      "section": "Flight requests",
+      "requires_header": null,
+      "access": [
+        "operator",
+        "reviewer"
+      ],
+      "request_fields": {
+        "state": "optional",
+        "zone_code": "optional",
+        "date_range": "optional",
+        "operator_id": "optional"
+      },
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "List, filtered by `state`, `zone_code`, date range - scoped to the logged-in operator; a reviewer instead gets every operator and may also filter by `operator_id`"
+      ]
+    },
+    "GET /flight-requests/{id}": {
+      "number": 11,
+      "section": "Flight requests",
+      "requires_header": null,
+      "access": [
+        "owner",
+        "reviewer"
+      ],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Retrieve a request (owning operator, or any reviewer)"
+      ]
+    },
+    "GET /operators/{id}": {
+      "number": 2,
+      "section": "Registry",
+      "requires_header": null,
+      "access": [
+        "owner",
+        "reviewer"
+      ],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Retrieve an operator (self, or any reviewer)"
+      ]
+    },
+    "GET /pilots": {
+      "number": null,
+      "section": "Registry",
+      "requires_header": null,
+      "access": [],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [],
+      "from_text": true
+    },
+    "GET /pilots/{id}": {
+      "number": 4,
+      "section": "Registry",
+      "requires_header": null,
+      "access": [
+        "owner",
+        "reviewer"
+      ],
+      "request_fields": {},
+      "response_fields": [
+        "currency_status"
+      ],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Retrieve a pilot, including derived currency status (owning operator, or any reviewer)"
+      ]
+    },
+    "GET /zones": {
+      "number": 7,
+      "section": "Reference data",
+      "requires_header": null,
+      "access": [],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "List the zone catalogue"
+      ]
+    },
+    "GET /zones/{code}": {
+      "number": 8,
+      "section": "Reference data",
+      "requires_header": null,
+      "access": [],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Retrieve one zone"
+      ]
+    },
+    "POST /aircraft": {
+      "number": 5,
+      "section": "Registry",
+      "requires_header": null,
+      "access": [
+        "operator"
+      ],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Register an aircraft under the logged-in operator"
+      ]
+    },
+    "POST /auth/login": {
+      "number": null,
+      "section": "Authentication & authorisation",
+      "requires_header": null,
+      "access": [],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Log in with email + password; sets the session cookie"
+      ]
+    },
+    "POST /auth/logout": {
+      "number": null,
+      "section": "Authentication & authorisation",
+      "requires_header": null,
+      "access": [],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Clear the session"
+      ]
+    },
+    "POST /flight-requests": {
+      "number": 9,
+      "section": "Flight requests",
+      "requires_header": null,
+      "access": [
+        "operator"
+      ],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [
+        "DRAFT"
+      ],
+      "statuses": [],
+      "purpose": [
+        "Create a request in `DRAFT`, under the logged-in operator"
+      ]
+    },
+    "POST /flight-requests/{id}/approve": {
+      "number": 15,
+      "section": "Reviewer - requires `X-Reviewer-Id`",
+      "requires_header": "X-Reviewer-Id",
+      "access": [
+        "reviewer"
+      ],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Approve a request under review"
+      ]
+    },
+    "POST /flight-requests/{id}/cancel": {
+      "number": 14,
+      "section": "Flight requests",
+      "requires_header": null,
+      "access": [
+        "owner"
+      ],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Cancel, subject to the deadline (owning operator only)"
+      ]
+    },
+    "POST /flight-requests/{id}/reject": {
+      "number": 16,
+      "section": "Reviewer - requires `X-Reviewer-Id`",
+      "requires_header": "X-Reviewer-Id",
+      "access": [
+        "reviewer"
+      ],
+      "request_fields": {
+        "note": "required"
+      },
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Reject a request under review, with a required note"
+      ]
+    },
+    "POST /flight-requests/{id}/submit": {
+      "number": 10,
+      "section": "Flight requests",
+      "requires_header": null,
+      "access": [
+        "owner"
+      ],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [
+        "REJECTED",
+        "UNDER_REVIEW"
+      ],
+      "statuses": [],
+      "purpose": [
+        "Run all four gates; move to `UNDER_REVIEW` or `REJECTED` (owning operator only)"
+      ]
+    },
+    "POST /flight-requests/{id}/validate": {
+      "number": 13,
+      "section": "Flight requests",
+      "requires_header": null,
+      "access": [
+        "owner",
+        "reviewer"
+      ],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Dry-run all gates without changing state (owning operator, or any reviewer)"
+      ]
+    },
+    "POST /operators": {
+      "number": 1,
+      "section": "Authentication & authorisation",
+      "requires_header": null,
+      "access": [],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Register an operator - see \"Authentication & authorisation\" above",
+        "Register: creates the Supabase Auth user and the Operator profile in one request, then signs the caller in (session cookie). Doubles as endpoint 1 below - \"register\" and \"create an operator\" are now the same action."
+      ]
+    },
+    "POST /pilots": {
+      "number": 3,
+      "section": "Registry",
+      "requires_header": null,
+      "access": [
+        "operator"
+      ],
+      "request_fields": {},
+      "response_fields": [],
+      "states": [],
+      "statuses": [],
+      "purpose": [
+        "Register a pilot under the logged-in operator"
+      ]
+    }
+  },
+  "statuses": {
+    "400": "Malformed request body | validation detail",
+    "401": "Not authenticated - no operator session and no `X-Reviewer-Id` | error detail",
+    "403": "Authenticated, but not permitted for this resource | error detail",
+    "404": "Entity not found | -",
+    "409": "Invalid state transition, or a scheduling conflict between requests | conflict detail",
+    "422": "Business rule violation, with the failing gate identified | structured, see below"
+  },
+  "objects": {},
+  "error_422": {
+    "fields": {
+      "failing_gate": {
+        "required": null,
+        "text": "One of `PILOT`, `AIRCRAFT`, `ZONE`, `TIME_WINDOW`. Gates evaluate in that order; the response names the first gate that failed."
+      },
+      "rule_reference": {
+        "required": null,
+        "text": "Document + section responsible for the rule. Real values are in `docs/06-business-rules.md` §6 (as corrected by `docs/07-clarifications.md`) - use those verbatim, don't invent new ones."
+      },
+      "message": {
+        "required": null,
+        "text": "Human-readable, specific to the failure. Written for an operator, not a developer."
+      }
+    },
+    "example_keys": [
+      "failing_gate",
+      "message",
+      "rule_reference"
+    ],
+    "failing_gate_values": [
+      "AIRCRAFT",
+      "PILOT",
+      "TIME_WINDOW",
+      "ZONE"
+    ]
+  },
+  "gate_order": [
+    "PILOT",
+    "AIRCRAFT",
+    "ZONE",
+    "TIME_WINDOW"
+  ],
+  "rules": [
+    {
+      "section": "Authentication & authorisation",
+      "text": "\"The original 16\" is a fixed, named set (endpoints 1-16 below); auth endpoints were added after that set was closed, so folding them into the same sequence (e.g. inserting them as 1-4 and bumping everything else) would make \"endpoint 9\" mean a different thing depending on which version of this doc someone has open.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "A caller with no session gets `401`; an authenticated operator reaching for another operator's resource gets `403`.",
+      "codes": [
+        401,
+        403
+      ],
+      "scope": []
+    },
+    {
+      "section": "Registry",
+      "text": "Added with explicit sign-off rather than guessed.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "Added with explicit sign-off, not guessed - see the note on scope below.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Gate pipeline (shared by `submit` and `validate`)",
+      "text": "All four are fully specified in `docs/06-business-rules.md`, as corrected by `docs/07-clarifications.md` - notably, the weight-band check belongs to `AIRCRAFT`, not `ZONE`, despite the source document's literal wording (see `CLAUDE.md`'s gate implementation status section for the full explanation).",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "API Contract",
+      "text": "Base path:",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Reviewer - requires `X-Reviewer-Id`",
+      "text": "Both endpoints write a `ReviewAction` row and move the request's state (see `02-state-machine.md`).",
+      "codes": [],
+      "scope": [
+        "POST /flight-requests/{id}/approve",
+        "POST /flight-requests/{id}/reject"
+      ]
+    },
+    {
+      "section": "Flight requests",
+      "text": "Endpoint 13 (`validate`) is important to get right.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "Enforcement - server-derived, not client-supplied.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Gate pipeline (shared by `submit` and `validate`)",
+      "text": "Evaluate in this fixed order, stopping at the first failure:",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "The `422` body",
+      "text": "Every `422` names the gate that failed and cites the rule that governed the decision, so a rejection can be traced back to its source without reading the implementation.",
+      "codes": [
+        422
+      ],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "Every operator-scoped endpoint (pilots, aircraft, flight-requests create/list/submit/cancel/ validate) derives `operator_id` from the session; none of them accept it as a request field or query param anymore, and none of them trust a client claim about which operator is acting.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "If this contract is ever regenerated, keep auth unnumbered for the same reason - don't renumber 1-16 to make room.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Registry",
+      "text": "If this contract is regenerated from a source document, fold these in rather than dropping them.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Flight requests",
+      "text": "Implement the gate pipeline as a single shared function that both `submit` and `validate` call - don't duplicate the gate logic between them.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "API Contract",
+      "text": "Implement these as Next.js route handlers under `app/api/v1/...`.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Flight requests",
+      "text": "It exists so the frontend's \"check before submitting\" button can be cheap and safe to call repeatedly, and so the reviewer detail view can show all four gate results without side effects.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Flight requests",
+      "text": "It runs every gate exactly as `submit` would, in the same order, and never changes state.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "API Contract",
+      "text": "JSON in, JSON out.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "Operators log in; reviewers still don't (unchanged - see above).",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Registry",
+      "text": "Originally added as `?operator_id=` query params before operator auth existed; now that scoping comes from the session instead, so there's no query param at all.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "The `422` body",
+      "text": "Pull actual values from `docs/06-business-rules.md` §6, e.g.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "Registration always creates an operator at `L1` (least privilege); raising it is an out-of-band admin action, not a registration-form field.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Reviewer - requires `X-Reviewer-Id`",
+      "text": "Return `400` if `X-Reviewer-Id` is missing.",
+      "codes": [
+        400
+      ],
+      "scope": [
+        "POST /flight-requests/{id}/approve",
+        "POST /flight-requests/{id}/reject"
+      ]
+    },
+    {
+      "section": "API Contract",
+      "text": "Reviewer identity is unchanged: still just the `X-Reviewer-Id` header, not a login.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "Reviewer-or-owner reads.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "API Contract",
+      "text": "See \"Authentication & authorisation\" below.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "See `app/api/v1/operators/route.ts`.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Error semantics",
+      "text": "Six statuses carry meaning now (four originally, plus `401`/`403` added alongside operator auth).",
+      "codes": [
+        401,
+        403
+      ],
+      "scope": []
+    },
+    {
+      "section": "API Contract",
+      "text": "That changed on explicit request - operators now have real login/registration via Supabase Auth.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "The `422` body",
+      "text": "The `TSD-4 §3.2` example above is illustrative only (it's how the source spec shows the shape) - it is not one of the real citations.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Error semantics",
+      "text": "The distinction that matters most:",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Registry",
+      "text": "The original contract had no way to list either at all, but `docs/04-frontend-spec.md` needs both a registry list and an operator-scoped picker for each - the same shape `GET /zones` already provides for the zone picker.",
+      "codes": [],
+      "scope": [
+        "GET /zones"
+      ]
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "These four aren't part of the original 16 (login/logout/me didn't exist before; `/operators` is reused rather than duplicated).",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "They're listed with `-` instead of a number deliberately, not because they were forgotten in a renumbering.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Reference data",
+      "text": "They're managed as reference data - see `supabase/seed.sql` and `supabase/SETUP.md`.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "This was a deliberate scope decision alongside adding login itself - login that didn't also change enforcement would be authentication theatre, not authorisation.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Reference data",
+      "text": "Zones have no create/update endpoints in this API.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Error semantics",
+      "text": "`401` is \"who are you\" (no session, no reviewer header), `403` is \"I know who you are and it's not allowed\" (wrong operator's resource, or the pre-existing `SUSPENDED`-operator precondition - see docs/05-open-questions.md §1).",
+      "codes": [
+        401,
+        403
+      ],
+      "scope": []
+    },
+    {
+      "section": "Error semantics",
+      "text": "`401` vs `403`:",
+      "codes": [
+        401,
+        403
+      ],
+      "scope": []
+    },
+    {
+      "section": "Error semantics",
+      "text": "`409` means the request cannot be attempted at all (wrong state, scheduling conflict); `422` means it was attempted and a business rule refused it.",
+      "codes": [
+        409,
+        422
+      ],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "`GET /flight-requests` (list) is forced to the session's operator_id when there's no reviewer header, and unscoped (any operator, optional filters) when there is one - that's how the reviewer queue keeps working across every operator.",
+      "codes": [],
+      "scope": [
+        "GET /flight-requests"
+      ]
+    },
+    {
+      "section": "Registry",
+      "text": "`GET /pilots` and `GET /aircraft` list the logged-in operator's own pilots/aircraft (each row includes the same derived field as the single-entity `GET`).",
+      "codes": [],
+      "scope": [
+        "GET /aircraft",
+        "GET /pilots"
+      ]
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "`GET` on a single pilot/aircraft/operator/ flight-request, and `POST .../validate`, accept either an owning operator's session or any `X-Reviewer-Id` header - a reviewer needs to see into any operator's data to do the job (docs/04-frontend-spec.md's \"all four gate results\" on the queue detail view calls `validate`, and the detail view needs the request itself).",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "The `422` body",
+      "text": "`OH-1 §2.1` for a pilot rating that doesn't cover the zone class, or `ZC-2026.1 §2` for an altitude that exceeds the zone ceiling.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Gate pipeline (shared by `submit` and `validate`)",
+      "text": "`Operator.status = SUSPENDED` is a separate precondition on the write endpoints themselves, not part of this pipeline - see `docs/05-open-questions.md` §1 before implementing anything for it.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Authentication & authorisation",
+      "text": "`authorisation_level` is no longer self-service.",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "API Contract",
+      "text": "⚠️ Authentication history: this contract originally had \"no authentication anywhere, except reviewer endpoints\" (a static `X-Reviewer-Id` identity label, not real auth).",
+      "codes": [],
+      "scope": []
+    },
+    {
+      "section": "Registry",
+      "text": "⚠️ Extension beyond the original 16, added when building the frontend:",
+      "codes": [],
+      "scope": []
+    }
+  ]
+}

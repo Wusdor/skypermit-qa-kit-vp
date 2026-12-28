@@ -35,6 +35,7 @@
     ],
     "deny": [
       "Edit(../skypermit/**)",
+      "Read(contracts/**/CHANGES.md)",
       "Read(**/.env)",
       "Read(**/.env.*)",
       "Read(**/*.pem)",
@@ -108,6 +109,18 @@
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/testomat-guard.mjs\"",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/api-diff-on-docs.mjs\"",
+            "timeout": 20
           }
         ]
       }
