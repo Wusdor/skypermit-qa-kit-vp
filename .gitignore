@@ -3,3 +3,9 @@ reports/
 .playwright-mcp/
 api-automation/runs/
 .DS_Store
+bug-checker/.env
+bug-checker/node_modules/
+bug-checker/bugs/
+bug-checker/runs/
+bug-checker/state/
+bug-checker/report/

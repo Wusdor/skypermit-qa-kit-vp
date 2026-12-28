@@ -95,6 +95,7 @@
     "additionalDirectories": ["../skypermit"]
   },
   "sandbox": {
+    "excludedCommands": ["node bug-checker/cli.mjs run *"],
     "network": {
       "allowedDomains": ["gateway.postman.com", "skypermit.vercel.app", "dl-cli.pstmn.io", "events.getpostman.com"],
       "deniedDomains": ["api.anthropic.com", "http-intake.logs.us5.datadoghq.com"]

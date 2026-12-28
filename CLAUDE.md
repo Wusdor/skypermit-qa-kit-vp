@@ -4,7 +4,7 @@
 
 ## Назначение репозитория
 
-QA-кит для проекта SkyPermit. Основная работа — генерация testware (тест-планы, тест-кейсы) по документации SkyPermit. **Автотесты в этом репозитории не пишем.** Сборки, линтера и тестового раннера здесь нет.
+QA-кит для проекта SkyPermit. Основная работа — генерация testware (тест-планы, тест-кейсы) по документации SkyPermit. **Автотесты SkyPermit в этом репозитории не пишем.** Сборки и линтера нет. Исключение — `bug-checker/` (Playwright): он воспроизводит баги из Jira, а не заменяет автотесты.
 
 ## Источники
 
@@ -44,8 +44,9 @@ QA-кит для проекта SkyPermit. Основная работа — г�
 - `contracts/v1…v3/` — версии «03 — API Contract» для `/api-diff`; `CHANGES.md` рядом с ними — ключ проверки, не читать.
 - `docs/03-api-contract.md` — рабочая копия «03», снимок Confluence, как `specs/`; источник истины — Confluence. Правка через Edit/Write сама запускает сравнение с `snapshots/baseline.json` (хук `api-diff-on-docs`).
 - `scripts/api-diff.mjs` — сравнение контрактов: `node scripts/api-diff.mjs v1 v2`; принять версию как baseline — `--accept docs` (только по просьбе пользователя); тесты — `node --test scripts/api-diff/tests/*.test.mjs`. Отчёты — `reports/api-diff/`, не коммитятся.
+- `bug-checker/` — баг-чекер, запуск `/check-bugs`. Стенд — только `https://skypermit.vercel.app`, часовой пояс `Europe/Kyiv`. Команды: `node bug-checker/cli.mjs queue | check | run --check | run | report`, тесты — `npm test` в `bug-checker/`. Не коммитятся: `bugs/` (описания из Jira), `runs/<KEY>/` (шаги, вердикт, доказательства), `state/processed.json` (что обработано), `report/index.html`, `.env`. Jira только читаем; решение, статус и комментарий вносит QA. `trace.zip` содержит cookie сессии тестового оператора — наружу не отправлять.
 - `.claude/skills/` — скиллы для генерации testware.
-- `.claude/agents/` — появится позже.
+- `.claude/agents/` — субагенты.
 
 ## Новые скилы и агенты
 
