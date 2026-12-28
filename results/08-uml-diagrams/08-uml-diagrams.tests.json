@@ -1,0 +1,1677 @@
+{
+  "source": "../skypermit/docs/08-uml-diagrams.md",
+  "diagrams": [
+    {
+      "index": 1,
+      "kind": "state",
+      "title": "Жизненный цикл FlightRequest",
+      "harness": [
+        {
+          "participant": "operator / reviewer",
+          "how": "Вызывающий с соответствующей ролью"
+        },
+        {
+          "participant": "Гейты",
+          "how": "Данные заявки, проходящие или не проходящие проверки (U-07)"
+        },
+        {
+          "participant": "Время",
+          "how": "Управляемые часы сервера для границы window_start (U-03)"
+        }
+      ],
+      "derived": [
+        {
+          "id": "X1",
+          "type": "rule",
+          "label": "Поля причины отказа заполняются при провале гейтов",
+          "relates_to": [
+            "T4"
+          ],
+          "quote": {
+            "line": 145,
+            "text": "rejection_reason (+ rule_reference)"
+          }
+        },
+        {
+          "id": "X2",
+          "type": "constraint",
+          "label": "reject требует note",
+          "relates_to": [
+            "T6"
+          ],
+          "quote": {
+            "line": 124,
+            "text": "reject (reviewer, note required)"
+          }
+        },
+        {
+          "id": "X3",
+          "type": "rule",
+          "label": "SUBMITTED не наблюдается в покое",
+          "relates_to": [
+            "T2"
+          ],
+          "quote": {
+            "line": 138,
+            "text": "Transient — never observed"
+          }
+        }
+      ],
+      "tests": [
+        {
+          "id": "TC-ST-001",
+          "title": "create создаёт заявку в DRAFT",
+          "technique": "state-transition",
+          "path": [],
+          "covers": [
+            "T1"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Заявки ещё нет"
+          ],
+          "steps": [
+            {
+              "action": "Создать заявку (create)",
+              "expected": "Заявка создана"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "DRAFT"
+            }
+          ],
+          "expected_result": "Заявка в DRAFT",
+          "expected_state": "DRAFT",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-002",
+          "title": "submit с проходящими гейтами переводит DRAFT в UNDER_REVIEW",
+          "technique": "state-transition",
+          "path": [
+            "T1"
+          ],
+          "covers": [
+            "T2",
+            "T3"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Создать заявку (create); она в DRAFT"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить submit от имени operator",
+              "expected": "submit принят, гейты проходят автоматически"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "UNDER_REVIEW"
+            }
+          ],
+          "expected_result": "Заявка в UNDER_REVIEW",
+          "expected_state": "UNDER_REVIEW",
+          "unknowns": [
+            "U-02",
+            "U-07"
+          ],
+          "test_data": {
+            "данные": "проходят все гейты"
+          }
+        },
+        {
+          "id": "TC-ST-003",
+          "title": "Провал гейтов при submit переводит заявку в REJECTED",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2"
+          ],
+          "covers": [
+            "T4"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Создать заявку (create); она в DRAFT"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить submit от имени operator",
+              "expected": "submit принят, гейты не проходят"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "REJECTED"
+            }
+          ],
+          "expected_result": "Заявка в REJECTED",
+          "expected_state": "REJECTED",
+          "unknowns": [
+            "U-07"
+          ],
+          "test_data": {
+            "данные": "не проходят гейты"
+          }
+        },
+        {
+          "id": "TC-ST-004",
+          "title": "После submit заявка не остаётся в SUBMITTED",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "covers": [
+            "X3"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку (create); она в DRAFT"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить submit от имени operator и дождаться ответа",
+              "expected": "Ответ получен"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "UNDER_REVIEW"
+            }
+          ],
+          "expected_result": "Сразу после ответа заявка не в SUBMITTED, а в UNDER_REVIEW",
+          "expected_state": "UNDER_REVIEW",
+          "unknowns": [
+            "U-07"
+          ],
+          "test_data": {
+            "данные": "проходят все гейты"
+          }
+        },
+        {
+          "id": "TC-ST-005",
+          "title": "approve от reviewer переводит UNDER_REVIEW в APPROVED",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "covers": [
+            "T5"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, проходящими все гейты; она в UNDER_REVIEW"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить approve от имени reviewer",
+              "expected": "approve принят"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "APPROVED"
+            }
+          ],
+          "expected_result": "Заявка в APPROVED",
+          "expected_state": "APPROVED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-006",
+          "title": "reject с note переводит UNDER_REVIEW в REJECTED",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "covers": [
+            "T6"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, проходящими все гейты; она в UNDER_REVIEW"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить reject от имени reviewer с note",
+              "expected": "reject принят"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "REJECTED"
+            }
+          ],
+          "expected_result": "Заявка в REJECTED",
+          "expected_state": "REJECTED",
+          "unknowns": [],
+          "test_data": {
+            "note": "Test rejection note"
+          }
+        },
+        {
+          "id": "TC-ST-007",
+          "title": "reject без note не выполняется",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "covers": [
+            "X2"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, проходящими все гейты; она в UNDER_REVIEW"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить reject от имени reviewer без note",
+              "expected": "reject не выполнен"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "UNDER_REVIEW"
+            }
+          ],
+          "expected_result": "Заявка остаётся в UNDER_REVIEW",
+          "expected_state": "UNDER_REVIEW",
+          "unknowns": [
+            "U-05"
+          ]
+        },
+        {
+          "id": "TC-ST-008",
+          "title": "complete через maintenance endpoint переводит APPROVED в COMPLETED",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5"
+          ],
+          "covers": [
+            "T7"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Довести заявку до UNDER_REVIEW и выполнить approve от имени reviewer; она в APPROVED"
+          ],
+          "steps": [
+            {
+              "action": "Вызвать complete через maintenance endpoint",
+              "expected": "complete принят"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "COMPLETED"
+            }
+          ],
+          "expected_result": "Заявка в COMPLETED",
+          "expected_state": "COMPLETED",
+          "unknowns": [
+            "U-06"
+          ]
+        },
+        {
+          "id": "TC-ST-009",
+          "title": "cancel из DRAFT переводит заявку в CANCELLED",
+          "technique": "state-transition",
+          "path": [
+            "T1"
+          ],
+          "covers": [
+            "T8"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Создать заявку (create); она в DRAFT"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить cancel от имени operator",
+              "expected": "cancel принят"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "CANCELLED"
+            }
+          ],
+          "expected_result": "Заявка в CANCELLED",
+          "expected_state": "CANCELLED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-010",
+          "title": "cancel из UNDER_REVIEW переводит заявку в CANCELLED",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "covers": [
+            "T10"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, проходящими все гейты; она в UNDER_REVIEW"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить cancel от имени operator",
+              "expected": "cancel принят"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "CANCELLED"
+            }
+          ],
+          "expected_result": "Заявка в CANCELLED",
+          "expected_state": "CANCELLED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-011",
+          "title": "cancel из APPROVED за 1 h 59 min 59 s до window_start",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5"
+          ],
+          "covers": [
+            "B:T11:below"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Довести заявку до UNDER_REVIEW и выполнить approve от имени reviewer; она в APPROVED",
+            "Время сервера управляемо"
+          ],
+          "steps": [
+            {
+              "action": "В момент «до window_start ровно 1 h 59 min 59 s» выполнить cancel от имени operator",
+              "expected": "cancel не выполнен"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "APPROVED"
+            }
+          ],
+          "expected_result": "cancel не выполнен, заявка остаётся в APPROVED",
+          "expected_state": "APPROVED",
+          "unknowns": [
+            "U-03",
+            "U-04"
+          ],
+          "test_data": {
+            "время до window_start": "1 h 59 min 59 s"
+          }
+        },
+        {
+          "id": "TC-ST-012",
+          "title": "cancel из APPROVED за 2 h 0 min 0 s до window_start",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5",
+            "T11"
+          ],
+          "covers": [
+            "B:T11:at"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Довести заявку до UNDER_REVIEW и выполнить approve от имени reviewer; она в APPROVED",
+            "Время сервера управляемо"
+          ],
+          "steps": [
+            {
+              "action": "В момент «до window_start ровно 2 h 0 min 0 s» выполнить cancel от имени operator",
+              "expected": "cancel принят"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "CANCELLED"
+            }
+          ],
+          "expected_result": "Заявка в CANCELLED",
+          "expected_state": "CANCELLED",
+          "unknowns": [
+            "U-03"
+          ],
+          "test_data": {
+            "время до window_start": "2 h 0 min 0 s"
+          }
+        },
+        {
+          "id": "TC-ST-013",
+          "title": "cancel из APPROVED за 2 h 0 min 1 s до window_start",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5"
+          ],
+          "covers": [
+            "T11",
+            "B:T11:above"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Довести заявку до UNDER_REVIEW и выполнить approve от имени reviewer; она в APPROVED",
+            "Время сервера управляемо"
+          ],
+          "steps": [
+            {
+              "action": "В момент «до window_start ровно 2 h 0 min 1 s» выполнить cancel от имени operator",
+              "expected": "cancel принят"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "CANCELLED"
+            }
+          ],
+          "expected_result": "Заявка в CANCELLED",
+          "expected_state": "CANCELLED",
+          "unknowns": [
+            "U-03"
+          ],
+          "test_data": {
+            "время до window_start": "2 h 0 min 1 s"
+          }
+        },
+        {
+          "id": "TC-ST-014",
+          "title": "При провале гейтов заполняются поля причины отказа",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T4"
+          ],
+          "covers": [
+            "X1"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, не проходящими гейты; она в REJECTED"
+          ],
+          "steps": [
+            {
+              "action": "Прочитать отклонённую гейтами заявку",
+              "expected": "failing_gate и rejection_reason заполнены; rule_reference заполнен, если применим"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "REJECTED"
+            }
+          ],
+          "expected_result": "Причина отказа сохранена в заявке",
+          "expected_state": "REJECTED",
+          "unknowns": [
+            "U-08"
+          ]
+        },
+        {
+          "id": "TC-ST-015",
+          "title": "approve в состоянии DRAFT не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1"
+          ],
+          "covers": [
+            "N:DRAFT:approve"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку (create); она в DRAFT"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить approve от имени reviewer",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "DRAFT"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в DRAFT",
+          "expected_state": "DRAFT",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-016",
+          "title": "reject в состоянии DRAFT не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1"
+          ],
+          "covers": [
+            "N:DRAFT:reject"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку (create); она в DRAFT"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить reject от имени reviewer с note",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "DRAFT"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в DRAFT",
+          "expected_state": "DRAFT",
+          "unknowns": [],
+          "test_data": {
+            "note": "Test rejection note"
+          }
+        },
+        {
+          "id": "TC-ST-017",
+          "title": "complete в состоянии DRAFT не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1"
+          ],
+          "covers": [
+            "N:DRAFT:complete"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку (create); она в DRAFT"
+          ],
+          "steps": [
+            {
+              "action": "Вызвать complete через maintenance endpoint",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "DRAFT"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в DRAFT",
+          "expected_state": "DRAFT",
+          "unknowns": [
+            "U-06"
+          ]
+        },
+        {
+          "id": "TC-ST-018",
+          "title": "submit в состоянии UNDER_REVIEW не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "covers": [
+            "N:UNDER_REVIEW:submit"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, проходящими все гейты; она в UNDER_REVIEW"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить submit от имени operator",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "UNDER_REVIEW"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в UNDER_REVIEW",
+          "expected_state": "UNDER_REVIEW",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-019",
+          "title": "complete в состоянии UNDER_REVIEW не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "covers": [
+            "N:UNDER_REVIEW:complete"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, проходящими все гейты; она в UNDER_REVIEW"
+          ],
+          "steps": [
+            {
+              "action": "Вызвать complete через maintenance endpoint",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "UNDER_REVIEW"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в UNDER_REVIEW",
+          "expected_state": "UNDER_REVIEW",
+          "unknowns": [
+            "U-06"
+          ]
+        },
+        {
+          "id": "TC-ST-020",
+          "title": "submit в состоянии REJECTED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T4"
+          ],
+          "covers": [
+            "N:REJECTED:submit"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, не проходящими гейты; она в REJECTED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить submit от имени operator",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "REJECTED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в REJECTED",
+          "expected_state": "REJECTED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-021",
+          "title": "approve в состоянии REJECTED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T4"
+          ],
+          "covers": [
+            "N:REJECTED:approve"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, не проходящими гейты; она в REJECTED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить approve от имени reviewer",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "REJECTED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в REJECTED",
+          "expected_state": "REJECTED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-022",
+          "title": "reject в состоянии REJECTED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T4"
+          ],
+          "covers": [
+            "N:REJECTED:reject"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, не проходящими гейты; она в REJECTED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить reject от имени reviewer с note",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "REJECTED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в REJECTED",
+          "expected_state": "REJECTED",
+          "unknowns": [],
+          "test_data": {
+            "note": "Test rejection note"
+          }
+        },
+        {
+          "id": "TC-ST-023",
+          "title": "complete в состоянии REJECTED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T4"
+          ],
+          "covers": [
+            "N:REJECTED:complete"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, не проходящими гейты; она в REJECTED"
+          ],
+          "steps": [
+            {
+              "action": "Вызвать complete через maintenance endpoint",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "REJECTED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в REJECTED",
+          "expected_state": "REJECTED",
+          "unknowns": [
+            "U-06"
+          ]
+        },
+        {
+          "id": "TC-ST-024",
+          "title": "cancel в состоянии REJECTED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T4"
+          ],
+          "covers": [
+            "N:REJECTED:cancel"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить submit с данными, не проходящими гейты; она в REJECTED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить cancel от имени operator",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "REJECTED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в REJECTED",
+          "expected_state": "REJECTED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-025",
+          "title": "submit в состоянии APPROVED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5"
+          ],
+          "covers": [
+            "N:APPROVED:submit"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Довести заявку до UNDER_REVIEW и выполнить approve от имени reviewer; она в APPROVED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить submit от имени operator",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "APPROVED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в APPROVED",
+          "expected_state": "APPROVED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-026",
+          "title": "approve в состоянии APPROVED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5"
+          ],
+          "covers": [
+            "N:APPROVED:approve"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Довести заявку до UNDER_REVIEW и выполнить approve от имени reviewer; она в APPROVED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить approve от имени reviewer",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "APPROVED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в APPROVED",
+          "expected_state": "APPROVED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-027",
+          "title": "reject в состоянии APPROVED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5"
+          ],
+          "covers": [
+            "N:APPROVED:reject"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Довести заявку до UNDER_REVIEW и выполнить approve от имени reviewer; она в APPROVED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить reject от имени reviewer с note",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "APPROVED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в APPROVED",
+          "expected_state": "APPROVED",
+          "unknowns": [],
+          "test_data": {
+            "note": "Test rejection note"
+          }
+        },
+        {
+          "id": "TC-ST-028",
+          "title": "submit в состоянии COMPLETED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5",
+            "T7"
+          ],
+          "covers": [
+            "N:COMPLETED:submit"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Довести заявку до APPROVED и вызвать complete через maintenance endpoint; она в COMPLETED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить submit от имени operator",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "COMPLETED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в COMPLETED",
+          "expected_state": "COMPLETED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-029",
+          "title": "approve в состоянии COMPLETED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5",
+            "T7"
+          ],
+          "covers": [
+            "N:COMPLETED:approve"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Довести заявку до APPROVED и вызвать complete через maintenance endpoint; она в COMPLETED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить approve от имени reviewer",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "COMPLETED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в COMPLETED",
+          "expected_state": "COMPLETED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-030",
+          "title": "reject в состоянии COMPLETED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5",
+            "T7"
+          ],
+          "covers": [
+            "N:COMPLETED:reject"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Довести заявку до APPROVED и вызвать complete через maintenance endpoint; она в COMPLETED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить reject от имени reviewer с note",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "COMPLETED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в COMPLETED",
+          "expected_state": "COMPLETED",
+          "unknowns": [],
+          "test_data": {
+            "note": "Test rejection note"
+          }
+        },
+        {
+          "id": "TC-ST-031",
+          "title": "complete в состоянии COMPLETED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5",
+            "T7"
+          ],
+          "covers": [
+            "N:COMPLETED:complete"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Довести заявку до APPROVED и вызвать complete через maintenance endpoint; она в COMPLETED"
+          ],
+          "steps": [
+            {
+              "action": "Вызвать complete через maintenance endpoint",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "COMPLETED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в COMPLETED",
+          "expected_state": "COMPLETED",
+          "unknowns": [
+            "U-06"
+          ]
+        },
+        {
+          "id": "TC-ST-032",
+          "title": "cancel в состоянии COMPLETED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T2",
+            "T3",
+            "T5",
+            "T7"
+          ],
+          "covers": [
+            "N:COMPLETED:cancel"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Довести заявку до APPROVED и вызвать complete через maintenance endpoint; она в COMPLETED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить cancel от имени operator",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "COMPLETED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в COMPLETED",
+          "expected_state": "COMPLETED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-033",
+          "title": "submit в состоянии CANCELLED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T8"
+          ],
+          "covers": [
+            "N:CANCELLED:submit"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить cancel от имени operator из DRAFT; она в CANCELLED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить submit от имени operator",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "CANCELLED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в CANCELLED",
+          "expected_state": "CANCELLED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-034",
+          "title": "approve в состоянии CANCELLED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T8"
+          ],
+          "covers": [
+            "N:CANCELLED:approve"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить cancel от имени operator из DRAFT; она в CANCELLED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить approve от имени reviewer",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "CANCELLED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в CANCELLED",
+          "expected_state": "CANCELLED",
+          "unknowns": []
+        },
+        {
+          "id": "TC-ST-035",
+          "title": "reject в состоянии CANCELLED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T8"
+          ],
+          "covers": [
+            "N:CANCELLED:reject"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить cancel от имени operator из DRAFT; она в CANCELLED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить reject от имени reviewer с note",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "CANCELLED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в CANCELLED",
+          "expected_state": "CANCELLED",
+          "unknowns": [],
+          "test_data": {
+            "note": "Test rejection note"
+          }
+        },
+        {
+          "id": "TC-ST-036",
+          "title": "complete в состоянии CANCELLED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T8"
+          ],
+          "covers": [
+            "N:CANCELLED:complete"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить cancel от имени operator из DRAFT; она в CANCELLED"
+          ],
+          "steps": [
+            {
+              "action": "Вызвать complete через maintenance endpoint",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "CANCELLED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в CANCELLED",
+          "expected_state": "CANCELLED",
+          "unknowns": [
+            "U-06"
+          ]
+        },
+        {
+          "id": "TC-ST-037",
+          "title": "cancel в состоянии CANCELLED не принимается",
+          "technique": "state-transition",
+          "path": [
+            "T1",
+            "T8"
+          ],
+          "covers": [
+            "N:CANCELLED:cancel"
+          ],
+          "priority": "medium",
+          "preconditions": [
+            "Создать заявку и выполнить cancel от имени operator из DRAFT; она в CANCELLED"
+          ],
+          "steps": [
+            {
+              "action": "Выполнить cancel от имени operator",
+              "expected": "API отвечает 409"
+            },
+            {
+              "action": "Прочитать состояние заявки",
+              "expected": "CANCELLED"
+            }
+          ],
+          "expected_result": "Ответ 409 (строки 150–151 файла диаграммы), заявка остаётся в CANCELLED",
+          "expected_state": "CANCELLED",
+          "unknowns": []
+        }
+      ],
+      "unknowns": [
+        {
+          "id": "U-01",
+          "question": "SUBMITTED «never observed at rest»: как удержать заявку в SUBMITTED, чтобы отправить cancel (narrow window) или другое действие? Что такое «narrow window»?",
+          "affects": [
+            "T9",
+            "N:SUBMITTED:submit",
+            "N:SUBMITTED:approve",
+            "N:SUBMITTED:reject",
+            "N:SUBMITTED:complete"
+          ],
+          "blocking": true,
+          "about": "behaviour"
+        },
+        {
+          "id": "U-02",
+          "question": "Можно ли наблюдать переход DRAFT → SUBMITTED отдельно (например, в AuditLog)? Сейчас T2 проверяется только по итогу submit.",
+          "affects": [
+            "T2"
+          ],
+          "blocking": false,
+          "about": "behaviour"
+        },
+        {
+          "id": "U-03",
+          "question": "Как управлять временем относительно window_start и с какой точностью сравнивается граница 2h?",
+          "affects": [
+            "T11",
+            "B:T11:below",
+            "B:T11:at",
+            "B:T11:above"
+          ],
+          "blocking": false,
+          "about": "boundary"
+        },
+        {
+          "id": "U-04",
+          "question": "Что отвечает API на cancel из APPROVED позже чем за 2h до window_start? Пара (APPROVED, cancel) нарисована, поэтому правило про 409 к ней напрямую не относится.",
+          "affects": [
+            "B:T11:below"
+          ],
+          "blocking": false,
+          "about": "response"
+        },
+        {
+          "id": "U-05",
+          "question": "Что отвечает API на reject без note?",
+          "affects": [
+            "X2"
+          ],
+          "blocking": false,
+          "about": "response"
+        },
+        {
+          "id": "U-06",
+          "question": "Как вызывается maintenance endpoint для complete и с какими правами?",
+          "affects": [
+            "T7",
+            "N:DRAFT:complete",
+            "N:UNDER_REVIEW:complete",
+            "N:REJECTED:complete",
+            "N:COMPLETED:complete",
+            "N:CANCELLED:complete"
+          ],
+          "blocking": false,
+          "about": "data"
+        },
+        {
+          "id": "U-07",
+          "question": "Какие данные заставляют гейты пройти или не пройти?",
+          "affects": [
+            "T3",
+            "T4"
+          ],
+          "blocking": false,
+          "about": "data"
+        },
+        {
+          "id": "U-08",
+          "question": "Когда rule_reference заполняется, а когда нет («+ rule_reference» в скобках)?",
+          "affects": [
+            "X1"
+          ],
+          "blocking": false,
+          "about": "behaviour"
+        },
+        {
+          "id": "U-09",
+          "question": "Что происходит, если approve/reject вызывает не reviewer, а cancel не operator?",
+          "affects": [
+            "T5",
+            "T6",
+            "T8",
+            "T10",
+            "T11"
+          ],
+          "blocking": false,
+          "about": "response"
+        },
+        {
+          "id": "U-10",
+          "question": "gates pass / gates fail автоматические и выполняются внутри submit. Может ли это событие вообще возникнуть в других состояниях и как его вызвать?",
+          "affects": [
+            "N:DRAFT:gates pass",
+            "N:DRAFT:gates fail",
+            "N:UNDER_REVIEW:gates pass",
+            "N:UNDER_REVIEW:gates fail",
+            "N:REJECTED:gates pass",
+            "N:REJECTED:gates fail",
+            "N:APPROVED:gates pass",
+            "N:APPROVED:gates fail",
+            "N:COMPLETED:gates pass",
+            "N:COMPLETED:gates fail",
+            "N:CANCELLED:gates pass",
+            "N:CANCELLED:gates fail"
+          ],
+          "blocking": true,
+          "about": "behaviour"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "kind": "sequence",
+      "title": "Gate Pipeline: submit и validate",
+      "harness": [
+        {
+          "participant": "Gate pipeline",
+          "how": "Pilot, Aircraft, Zone и окно подобраны под нужный исход гейтов (U-11)"
+        },
+        {
+          "participant": "Supabase",
+          "how": "Доступ на чтение заявки и AuditLog (U-13)"
+        }
+      ],
+      "tests": [
+        {
+          "id": "TC-PATH-001",
+          "title": "Провал PILOT останавливает пайплайн",
+          "technique": "path",
+          "path": [
+            "F5.1"
+          ],
+          "covers": [
+            "F1.1"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Есть заявка в DRAFT; её Pilot, Aircraft и Zone существуют"
+          ],
+          "test_data": {
+            "PILOT": "не проходит",
+            "AIRCRAFT": "тоже не проходит"
+          },
+          "steps": [
+            {
+              "action": "POST /flight-requests/{id}/submit",
+              "expected": "Ответ с новым состоянием"
+            },
+            {
+              "action": "Прочитать заявку и AuditLog",
+              "expected": "Состояние заявки REJECTED, failing_gate = PILOT"
+            }
+          ],
+          "expected_result": "Состояние заявки REJECTED, failing_gate = PILOT",
+          "unknowns": [
+            "U-11",
+            "U-12"
+          ]
+        },
+        {
+          "id": "TC-PATH-002",
+          "title": "PILOT пройден, провал на AIRCRAFT",
+          "technique": "path",
+          "path": [
+            "F5.1"
+          ],
+          "covers": [
+            "F1.2",
+            "F2.1"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Есть заявка в DRAFT; её Pilot, Aircraft и Zone существуют"
+          ],
+          "test_data": {
+            "PILOT": "проходит",
+            "AIRCRAFT": "не проходит",
+            "ZONE": "тоже не проходит"
+          },
+          "steps": [
+            {
+              "action": "POST /flight-requests/{id}/submit",
+              "expected": "Ответ с новым состоянием"
+            },
+            {
+              "action": "Прочитать заявку и AuditLog",
+              "expected": "Состояние заявки REJECTED, failing_gate = AIRCRAFT"
+            }
+          ],
+          "expected_result": "Состояние заявки REJECTED, failing_gate = AIRCRAFT",
+          "unknowns": [
+            "U-11",
+            "U-12"
+          ]
+        },
+        {
+          "id": "TC-PATH-003",
+          "title": "AIRCRAFT пройден, провал на ZONE",
+          "technique": "path",
+          "path": [
+            "F1.2",
+            "F5.1"
+          ],
+          "covers": [
+            "F2.2",
+            "F3.1"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Есть заявка в DRAFT; её Pilot, Aircraft и Zone существуют"
+          ],
+          "test_data": {
+            "PILOT, AIRCRAFT": "проходят",
+            "ZONE": "не проходит",
+            "TIME_WINDOW": "тоже не проходит"
+          },
+          "steps": [
+            {
+              "action": "POST /flight-requests/{id}/submit",
+              "expected": "Ответ с новым состоянием"
+            },
+            {
+              "action": "Прочитать заявку и AuditLog",
+              "expected": "Состояние заявки REJECTED, failing_gate = ZONE"
+            }
+          ],
+          "expected_result": "Состояние заявки REJECTED, failing_gate = ZONE",
+          "unknowns": [
+            "U-11",
+            "U-12"
+          ]
+        },
+        {
+          "id": "TC-PATH-004",
+          "title": "ZONE пройден, провал на TIME_WINDOW",
+          "technique": "path",
+          "path": [
+            "F1.2",
+            "F2.2",
+            "F5.1"
+          ],
+          "covers": [
+            "F3.2",
+            "F4.1"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Есть заявка в DRAFT; её Pilot, Aircraft и Zone существуют"
+          ],
+          "test_data": {
+            "PILOT, AIRCRAFT, ZONE": "проходят",
+            "TIME_WINDOW": "не проходит"
+          },
+          "steps": [
+            {
+              "action": "POST /flight-requests/{id}/submit",
+              "expected": "Ответ с новым состоянием"
+            },
+            {
+              "action": "Прочитать заявку и AuditLog",
+              "expected": "Состояние заявки REJECTED, failing_gate = TIME_WINDOW"
+            }
+          ],
+          "expected_result": "Состояние заявки REJECTED, failing_gate = TIME_WINDOW",
+          "unknowns": [
+            "U-11",
+            "U-12"
+          ]
+        },
+        {
+          "id": "TC-PATH-005",
+          "title": "Все гейты пройдены при submit",
+          "technique": "path",
+          "path": [
+            "F1.2",
+            "F2.2",
+            "F3.2",
+            "F5.1"
+          ],
+          "covers": [
+            "F4.2"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Есть заявка в DRAFT; её Pilot, Aircraft и Zone существуют"
+          ],
+          "test_data": {
+            "все четыре гейта": "проходят"
+          },
+          "steps": [
+            {
+              "action": "POST /flight-requests/{id}/submit",
+              "expected": "Ответ с новым состоянием"
+            },
+            {
+              "action": "Прочитать заявку и AuditLog",
+              "expected": "Состояние заявки UNDER_REVIEW"
+            }
+          ],
+          "expected_result": "Состояние заявки UNDER_REVIEW",
+          "unknowns": [
+            "U-11"
+          ]
+        },
+        {
+          "id": "TC-PATH-006",
+          "title": "submit записывает состояние и AuditLog",
+          "technique": "path",
+          "path": [
+            "F1.2",
+            "F2.2",
+            "F3.2",
+            "F4.2"
+          ],
+          "covers": [
+            "F5.1"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Есть заявка в DRAFT; её Pilot, Aircraft и Zone существуют"
+          ],
+          "test_data": {
+            "все четыре гейта": "проходят"
+          },
+          "steps": [
+            {
+              "action": "POST /flight-requests/{id}/submit",
+              "expected": "200/201 с новым состоянием"
+            },
+            {
+              "action": "Прочитать заявку и AuditLog",
+              "expected": "В БД записано новое состояние и есть запись AuditLog о переходе"
+            }
+          ],
+          "expected_result": "В БД записано новое состояние и есть запись AuditLog о переходе",
+          "unknowns": [
+            "U-13"
+          ]
+        },
+        {
+          "id": "TC-PATH-007",
+          "title": "validate возвращает результаты гейтов и не меняет состояние",
+          "technique": "path",
+          "path": [
+            "F1.1"
+          ],
+          "covers": [
+            "F5.2"
+          ],
+          "priority": "high",
+          "preconditions": [
+            "Есть заявка в DRAFT; её Pilot, Aircraft и Zone существуют"
+          ],
+          "test_data": {
+            "PILOT": "не проходит"
+          },
+          "steps": [
+            {
+              "action": "POST /flight-requests/{id}/validate",
+              "expected": "200 с результатами по гейтам"
+            },
+            {
+              "action": "Прочитать заявку и AuditLog",
+              "expected": "Состояние заявки осталось DRAFT, записи о переходе в AuditLog нет"
+            }
+          ],
+          "expected_result": "Состояние заявки осталось DRAFT, записи о переходе в AuditLog нет",
+          "unknowns": [
+            "U-11",
+            "U-14"
+          ]
+        }
+      ],
+      "unknowns": [
+        {
+          "id": "U-11",
+          "question": "Как подготовить Pilot, Aircraft, Zone и окно так, чтобы каждый гейт прошёл или не прошёл?",
+          "affects": [
+            "F1.1",
+            "F1.2",
+            "F2.1",
+            "F2.2",
+            "F3.1",
+            "F3.2",
+            "F4.1",
+            "F4.2",
+            "F5.2"
+          ],
+          "blocking": false,
+          "about": "data"
+        },
+        {
+          "id": "U-12",
+          "question": "Что получает вызывающий при submit с проваленным гейтом: 422 (ответ GP → API) или «200/201 with new state»?",
+          "affects": [
+            "F1.1",
+            "F2.1",
+            "F3.1",
+            "F4.1",
+            "F5.1"
+          ],
+          "blocking": false,
+          "about": "response"
+        },
+        {
+          "id": "U-13",
+          "question": "Как тестировщику читать AuditLog?",
+          "affects": [
+            "F5.1"
+          ],
+          "blocking": false,
+          "about": "data"
+        },
+        {
+          "id": "U-14",
+          "question": "Что содержат per-gate results при validate после первого проваленного гейта и из каких состояний validate разрешён?",
+          "affects": [
+            "F5.2"
+          ],
+          "blocking": false,
+          "about": "response"
+        }
+      ]
+    }
+  ]
+}
