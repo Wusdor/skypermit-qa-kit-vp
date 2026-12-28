@@ -2,3 +2,4 @@
 reports/
 .playwright-mcp/
 api-automation/runs/
+.DS_Store
