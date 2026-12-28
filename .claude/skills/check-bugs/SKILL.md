@@ -25,6 +25,7 @@ hooks:
 2. `mcp__atlassian__searchJiraIssuesUsingJql`: `cloudId` = `f13593f8-183f-4502-ba93-6d6babaac436`,
    `jql` = `project = SKY AND (issuetype = Bug OR labels = bug) ORDER BY key ASC`,
    `fields` = `["summary","description","status","issuetype","priority","labels","updated"]`,
+   `view` = `evidence` (в виде по умолчанию Jira не отдаёт описание, даже если оно есть в `fields`),
    `responseContentFormat` = `markdown`, `maxResults` = 100. Есть `nextPageToken` — забери все страницы.
    Ответ на диск сохраняет хук (`jira-capture: сохранено …`). Этой строки нет или в ней ошибка — остановись,
    файлы сам не пиши.

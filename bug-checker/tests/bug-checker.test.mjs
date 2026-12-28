@@ -33,6 +33,14 @@ test('Jira: любая обёртка ответа MCP', () => {
   for (const v of [data, JSON.stringify(data), [{ type: 'text', text: JSON.stringify(data) }], { content: [{ type: 'text', text: JSON.stringify(data) }] }]) assert.deepEqual([...extractIssues(v).keys()], ['TS-1']);
 });
 
+test('Jira: ответ без описания на диск не попадает, хук подсказывает view = evidence', () => {
+  const { description: _, ...fields } = issue('TS-9').fields;
+  const capture = (f) => spawnSync('node', [join(root, '.claude/hooks/jira-capture.mjs')], { input: JSON.stringify({ tool_response: { data: { issues: [{ key: 'TS-9', fields: f }] } } }), env: process.env, encoding: 'utf8' }).stdout;
+  assert.match(capture(fields), /сохранено 0 из 1.*view = evidence/);
+  assert.ok(!existsSync(join(home, 'bugs', 'TS-9.json')));
+  assert.match(capture({ ...fields, description: 'd', status: { name: 'Done', statusCategory: { name: 'Done' } } }), /сохранено 1 из 1/);
+});
+
 test('очередь: тип, метка, статус; повтор только после правки описания, не после комментария', () => {
   put(issue('TS-1'));
   put(issue('TS-2', { status: { name: 'Done', statusCategory: { name: 'Done' } } }));
