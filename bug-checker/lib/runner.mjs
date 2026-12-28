@@ -151,7 +151,7 @@ export async function runBug(browser, doc, { env, hooks = {} }) {
     const session = hooks.session ? await hooks.session(context, doc) : await openSession(context, doc.requires?.session ?? 'operator', env);
     await context.tracing.start({ screenshots: true, snapshots: true, sources: false });
     const page = await context.newPage();
-    page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) consoleLog.push({ type: m.type(), text: short(m.text(), 1000) }); });
+    page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !m.text().includes('ERR_BLOCKED_BY_CLIENT')) consoleLog.push({ type: m.type(), text: short(m.text(), 1000) }); });
     page.on('pageerror', (e) => consoleLog.push({ type: 'pageerror', text: short(e.message, 1000) }));
     const isApi = (r) => new URL(r.url()).pathname.startsWith('/api/');
     page.on('request', (r) => { if (isApi(r)) { ctx.pending.add(r); ctx.lastApi = Date.now(); } });
@@ -228,10 +228,10 @@ export async function runBug(browser, doc, { env, hooks = {} }) {
     // Рамка вокруг проверяемого элемента — только для скриншота, после того как вердикт принят.
     const focus = [...parts.expect, ...parts.actual].find((a) => a.testid);
     if (focus && !gap && !infra) {
-      await page.getByTestId(resolveValue(focus.testid, ctx)).first().evaluate((el) => { el.style.outline = '3px solid #e5484d'; el.style.outlineOffset = '3px'; el.scrollIntoView({ block: 'center' }); }, null, { timeout: 1000 }).catch(() => {});
+      await page.getByTestId(resolveValue(focus.testid, ctx)).first().evaluate((el) => { el.style.outline = '3px solid #e5484d'; el.style.outlineOffset = '3px'; }, null, { timeout: 1000 }).catch(() => {});
     }
     const evidence = steps.length ? { screenshot: null, trace: null, console: 'console.json', failed_requests: 'network.json' } : {};
-    if (steps.length) { await page.screenshot({ path: join(dir, 'final.png'), fullPage: true }).then(() => { evidence.screenshot = 'final.png'; }).catch(() => {}); }
+    if (steps.length) { await page.evaluate(() => window.scrollTo(0, 0)).catch(() => {}); await page.screenshot({ path: join(dir, 'final.png'), fullPage: true }).then(() => { evidence.screenshot = 'final.png'; }).catch(() => {}); }
     if (steps.length) {
       await context.tracing.stop({ path: join(dir, 'trace.zip') });
       evidence.trace = 'trace.zip';

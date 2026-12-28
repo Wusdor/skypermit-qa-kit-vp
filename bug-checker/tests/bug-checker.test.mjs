@@ -100,6 +100,7 @@ test('вердикты: reproduced ждёт ответа API, а не стары
   assert.equal(v.verdict, 'reproduced');
   for (const f of ['final.png', 'trace.zip', 'console.json', 'network.json']) assert.ok(existsSync(join(home, 'runs', 'TS-1', f)), f);
   assert.deepEqual(JSON.parse(readFileSync(join(home, 'runs', 'TS-1', 'network.json'))).blocked_hosts, ['example.com']);
+  assert.ok(!readFileSync(join(home, 'runs', 'TS-1', 'console.json'), 'utf8').includes('BLOCKED_BY_CLIENT'), 'наша же блокировка хостов — не ошибка приложения');
 });
 test('not_reproduced', async () => assert.equal((await run({}, 'good')).verdict, 'not_reproduced'));
 test('третье поведение → needs_data', async () => assert.match((await run({}, 'странно')).reason, /не похоже ни на/));
